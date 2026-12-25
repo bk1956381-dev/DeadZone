@@ -63,7 +63,9 @@ public static partial class DeadzonePhase6PlayModeCheck
         }
         if (phase == 11 && EditorApplication.timeSinceStartup - phaseStarted >= .35)
         {
-            Check(Mathf.Abs(manager.RemainingTime - 180f) < .2f, "gameplayTimerStartsAtMissionDuration", "remaining=" + manager.RemainingTime.ToString("F2"));
+            var elapsedSinceSceneLoad = (float)(EditorApplication.timeSinceStartup - phaseStarted);
+            var expectedTimer = Mathf.Max(0f, manager.MissionDuration - elapsedSinceSceneLoad);
+            Check(Mathf.Abs(manager.RemainingTime - expectedTimer) < .2f, "gameplayTimerStartsAtMissionDuration", "remaining=" + manager.RemainingTime.ToString("F2") + " expected=" + expectedTimer.ToString("F2") + " elapsed=" + elapsedSinceSceneLoad.ToString("F2"));
             var moved = playerInput != null && Vector3.Distance(playerStart, playerInput.transform.position) > .2f;
             if (playerInput != null) playerInput.SetAutomationInput(Vector2.zero, false, false);
             Check(moved, "playerMovementRegression", moved ? "moved=" + Vector3.Distance(playerStart, playerInput.transform.position).ToString("F2") : "no movement");
@@ -96,11 +98,16 @@ public static partial class DeadzonePhase6PlayModeCheck
             phase = 20; results.Replay();
             return;
         }
-        if (phase == 22 && EditorApplication.timeSinceStartup - phaseStarted >= .15)
+        if (phase == 22 && manager != null && manager.State == GameState.Playing && manager.RemainingTime < manager.MissionDuration && EditorApplication.timeSinceStartup - phaseStarted >= .15)
         {
-            EditorApplication.isPaused = false;
-            Time.timeScale = 1f;
-            manager.SetTimerForEditorTest(.2f); phase = 21; phaseStarted = EditorApplication.timeSinceStartup; return;
+            manager.SetTimerForEditorTest(1.25f);
+            Debug.Log("PHASE6_TIMER_TEST_BEGIN state=" + manager.State + " remaining=" + manager.RemainingTime.ToString("F2") + " timeScale=" + Time.timeScale + " editorPaused=" + EditorApplication.isPaused);
+            phase = 21; phaseStarted = EditorApplication.timeSinceStartup; return;
+        }
+        if (phase == 22 && EditorApplication.timeSinceStartup - phaseStarted >= 2f)
+        {
+            Check(false, "timerRestartReady", "state=" + (manager != null ? manager.State.ToString() : "missing") + " remaining=" + (manager != null ? manager.RemainingTime.ToString("F2") : "missing") + " duration=" + (manager != null ? manager.MissionDuration.ToString("F2") : "missing"));
+            phase = 21; phaseStarted = EditorApplication.timeSinceStartup; return;
         }
         if (phase == 31 && EditorApplication.timeSinceStartup - phaseStarted >= .15)
         {
@@ -116,9 +123,10 @@ public static partial class DeadzonePhase6PlayModeCheck
             phase = 40; results.MainMenu();
             return;
         }
-        if (phase == 21 && EditorApplication.timeSinceStartup - phaseStarted >= .55)
+        if (phase == 21 && (manager.State == GameState.Defeat || EditorApplication.timeSinceStartup - phaseStarted >= 2.5))
         {
-            Check(manager.State == GameState.Defeat && manager.DefeatReason == "Time ran out.", "timerDefeatReason", "state=" + manager.State + " reason=" + manager.DefeatReason + " remaining=" + manager.RemainingTime.ToString("F2") + " timeScale=" + Time.timeScale + " editorPaused=" + EditorApplication.isPaused);
+            Check(manager.State == GameState.Defeat && manager.DefeatReason == "Time ran out." && manager.RemainingTime <= 0f,
+                "timerDefeatReason", "state=" + manager.State + " reason=" + manager.DefeatReason + " remaining=" + manager.RemainingTime.ToString("F2") + " timeScale=" + Time.timeScale + " editorPaused=" + EditorApplication.isPaused + " waited=" + (EditorApplication.timeSinceStartup - phaseStarted).ToString("F2"));
             Capture("Phase6_Defeat.png");
             phase = 30; results.Replay();
             return;

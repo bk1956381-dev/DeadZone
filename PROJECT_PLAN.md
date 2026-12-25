@@ -10,7 +10,7 @@ Build one complete, offline, single-player third-person zombie survival level fo
 - Keep gameplay systems modular, Inspector-configurable and easy to explain.
 - Prefer lecture techniques summarized in `COURSE_CONCEPTS.md`.
 - Use lightweight geometry, limited zombies, simple colliders and modest lighting.
-- Preserve all approved phase work. Phases 1-5 are approved and complete. Phase 6 is implemented and awaiting review; do not begin Phase 7 before approval.
+- Preserve all approved phase work. Phases 1-5 are approved and complete. Phase 6 is provisionally approved, with final validation deferred to Phase 8. Phase 7 is authorized to proceed only after the user's detailed instructions arrive.
 
 ## Ten-phase roadmap
 
@@ -54,4 +54,13 @@ Implemented and validated in Unity Editor. `DeadzoneTown` now has player health,
 
 ## Phase 6 result
 
-Implemented the main menu, touch-friendly gameplay HUD, pause/settings/how-to panels and mission victory/defeat screens. Music, SFX and camera-sensitivity preferences are stored locally; audio playback remains for Phase 7. The last completed Phase 6 Editor run passed 19 checks. It failed `settingsPersistAndCameraSensitivityApplies`, `playerMovementRegression` and `timerDefeatReason`; the timer remained at 0.20 seconds. Follow-up fixes reapply sensitivity after a scene loads and change the movement smoke input to the Phase 3 runner's clear direction, but Unity was closed before these changes could be retested. Phase 5's timer-expiry test previously passed. The latest Console view showed assertion errors and no C# compiler errors. No Phase 3-5 regression reruns were completed in this session. Android hardware, multi-touch, performance and alternate device resolutions remain unverified.
+Provisionally approved. The main menu, touch-friendly gameplay HUD, pause/settings/how-to panels and mission victory/defeat screens are implemented. Music, SFX and camera-sensitivity preferences are stored locally; audio playback remains for Phase 7. The last executed suite passed 20 of 22 checks; **both timer checks remain unresolved and are not marked passed**. The startup check sampled after normal countdown had begun. The shortened expiry countdown did not take effect in the test window. The updated runner accounts for elapsed time and waits for natural expiry after a 1.25-second test countdown; it is preserved for Phase 8 validation. Latest Unity Editor import completed and the Console displayed 0 errors and 0 warnings.
+
+### Phase 8 deferred validation
+
+- Run the updated 22-check Phase 6 suite and resolve both timer checks based on observed runtime behavior.
+- Run Phase 3, Phase 4 and Phase 5 regression suites, including player movement/camera/mobile input, zombie spawn/chase/attack, health/medical kits, supplies/score, timer/gate, victory/defeat, pause/resume, restart and scene transitions.
+- Verify camera sensitivity changes during play and persistence through restart and menu-to-game transitions.
+- Preview and correct UI clipping, overlap and safe-area/touch-control placement at 1920x1080, 1280x720, 2400x1080 and 2340x1080.
+- Capture refreshed main menu, gameplay HUD, pause, settings, How To Play, victory and defeat screenshots with unnecessary Editor gizmos disabled.
+- Test Android touch/multi-touch and device performance; profile and optimize as needed. No Android-device or performance result is claimed yet.
