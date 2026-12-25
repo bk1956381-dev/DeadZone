@@ -35,6 +35,8 @@ Build one complete, offline, single-player third-person zombie survival level fo
 - Project folders, docs and an initial Git checkpoint exist.
 - Stop for review before Phase 2.
 
+**Phase 1 result:** Complete. Android is active in the Editor, the Phase 1 automation success marker is recorded in `Logs/Editor.log`, and the platform/package/settings checks passed. Startup warnings still mention the missing Android native extension and optional Android render-service package; see `DEVELOPMENT_PROGRESS.md`. No APK or device performance claim is made here.
+
 ## Current decisions
 
 - Use Cinemachine 6.7.0, bundled and resolved by Unity 6000.7.0f1, and AI Navigation 2.0.17 for Unity 6000.7 compatibility.

@@ -1,46 +1,43 @@
-﻿# Development Progress
+# Development Progress
 
 ## Phase 1 - Project setup
 
-**Status: partially complete; Unity Editor verification is blocked by Licensing Client startup and installation errors.**
+**Status: complete.** The existing project opens in Unity 6000.7.0f1 with Android active. The Phase 1 Editor automation ran successfully and verified the required registered packages and Android/mobile settings. Phase 2 has not started.
 
-### Project and package state
+### Verified project and packages
 
-- Existing project: `C:\Users\Laptop Gala\Desktop\DeadZone`, product name `DeadZone`.
-- Unity Editor: 6000.7.0f1. Existing scene: `Assets/Scenes/SampleScene.unity`.
-- URP 17.7.0, Input System 6.7.0 and UGUI 2.7.0 are declared.
-- Cinemachine 6.7.0 is resolved as a built-in package.
-- The prior AI Navigation 2.0.9 package emitted CS0619 errors for obsolete `GetInstanceID` calls in `NavMeshLinkEditor.cs` (four unique call sites repeated during compilation). The manifest and lockfile now pin AI Navigation 2.0.17, which contains the API fix. Its download and compile have not yet been verified.
-- UPM logs report missing built-in package fingerprint files (`.sha1`) across Unity modules and label the Editor installation malformed. This needs a Unity Hub repair/reinstall check.
-- Landscape orientation is configured; portrait autorotation is disabled. Both legacy and new input backends are enabled.
-- The Mobile quality level uses hard shadows, 25-unit shadow distance, one cascade, 2x MSAA and VSync off. Android defaults to Mobile quality level 0.
-- Requested `Assets/Deadzone/` organization folders and planning documents exist.
-- Lectures 7-12 were not supplied; the two functionality-summary documents are duplicates.
+- Project path: `C:\Users\Laptop Gala\Desktop\DeadZone`; existing scene: `Assets/Scenes/SampleScene.unity`.
+- Android Build Profile is present at `Assets/Settings/Build Profiles/Android™.asset` and is marked Active in the Editor. The Editor title reports Android.
+- Cinemachine 6.7.0, AI Navigation 2.0.17, URP 17.7.0 and Input System 6.7.0 resolved and passed the Editor automation checks.
+- The earlier AI Navigation 2.0.9 `GetInstanceID` CS0619 errors were addressed by pinning 2.0.17. The earlier automation CS0117 errors came from an unsupported PlayerSettings API; the verifier now reads the serialized project input setting instead. The corrected project imported and automation completed without a current C# compile error.
+- `PHASE1_AUTOMATION_OK target=Android quality=Mobile shadows=HardOnly shadowDistance=25 cascades=1 msaa=2 orientation=LandscapeRight input=Both androidArch=ARM64` appears in `Logs/Editor.log`.
+- LandscapeRight is the default orientation; both landscape rotations are allowed and portrait rotations are disabled. Both input backends are enabled (`activeInputHandler: 2`).
+- Android selects the Mobile quality level (index 0): hard shadows, 25-unit shadow distance, one cascade, 2x MSAA and VSync off. The Mobile URP asset uses a 0.8 render scale; Android architecture is ARM64.
 
 ### Android modules and paths
 
-Unity Android Build Support is installed under:
+Installed under `C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\PlaybackEngines\AndroidPlayer`:
 
-`C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\PlaybackEngines\AndroidPlayer`
-
-- SDK: `...\AndroidPlayer\SDK`; command-line tools 21.0. Installed platforms: android-34, android-36 and android-37.0.
+- SDK: `...\AndroidPlayer\SDK`; command-line tools 21.0; platforms android-34, android-36 and android-37.0.
 - NDK: `...\AndroidPlayer\NDK`; revision 27.2.12479018 (r27c).
 - OpenJDK: `...\AndroidPlayer\OpenJDK`; Java 17.0.21.1.
-- `sdkmanager --version` and bundled `java -version` succeeded after setting `JAVA_HOME` and Android SDK environment paths for the check.
-- `adb.exe` exists, but `adb version` could not complete because it attempted to create `%USERPROFILE%\\.android`, outside the writable workspace.
+- `sdkmanager --version` and `java -version` succeeded when run with the bundled Java and SDK paths.
+- `adb.exe` is installed; `adb version` could not finish because it tried to create `%USERPROFILE%\\.android`, outside the writable project.
 
-### Automation and compilation
+### Warnings and remaining checks
 
-- Added `Assets/Deadzone/Editor/DeadzonePhase1Automation.cs` to check Android, verify registered package versions, enforce landscape and both input backends, set ARM64, tune Mobile quality and log a success marker.
-- Batch-mode Editor invocation with `-buildTarget Android` returned exit code 1 before this automation ran. Its log reports `LicenseClient-Laptop Gala refused`.
-- Unity Hub and its licensing client were not discoverable in the checked standard install locations. No `dotnet` command is available for an alternate generated-project compile.
-- Android is not verified as the active Editor build target. The automation script and the AI Navigation 2.0.17 compilation remain unverified.
+- The Editor log still prints `Native extension for Android target not found` during startup, and reports that optional package `com.unity.android.render-service` cannot be found. Despite those startup messages, Android is active, its profile is available, package verification succeeds and automation passes. No Android player build was requested in Phase 1; APK/device validation remains in later roadmap phases.
+- Unity also reported that two URP package materials were unexpectedly altered during import. They are in immutable package content and are not part of the project Git changes; inspect them if this warning returns or Package Manager reports package integrity problems.
+- The early Safe Mode CS0117 records remain in the historical Editor log, but the corrected source imported afterward and the latest automation success marker is present.
+- Lectures 7-12 were not supplied. `COURSE_CONCEPTS.md` records this gap without inferring their contents; the two supplied functionality-summary documents are duplicates.
 
 ### Git checkpoint
 
-- Initialized local `main` with a Unity `.gitignore`.
-- Initial checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`), covering the existing project baseline and Phase 1 setup. Caches, logs, IDE files and generated solution/project files are ignored.
+- Local Git repository initialized on `main` with a Unity-appropriate `.gitignore`.
+- Initial checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`).
+- AI Navigation compatibility update: `7ea6371` (`Pin AI Navigation compatible with Unity 6000.7`).
+- Final Phase 1 verification and project configuration are being committed after this progress update.
 
-### Phase boundary
+## Phase boundary
 
-No Phase 2 environment or gameplay work has started. Phase 1 is not fully complete until a healthy, licensed Unity Editor session runs the automation, confirms compilation and activates Android as the build target.
+Phase 1 exit criteria are met: project organization and documentation exist, required packages resolved, Android modules and paths are verified, Android is active, landscape/input/mobile settings are verified, Editor automation passed, and Git checkpoints exist. Stop for review before Phase 2.

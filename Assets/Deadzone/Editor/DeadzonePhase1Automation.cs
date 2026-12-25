@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 /// <summary>
@@ -10,6 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class DeadzonePhase1Automation
 {
+    [MenuItem("DeadZone/Run Phase 1 Setup and Verify")]
     public static void Run()
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
@@ -20,7 +20,9 @@ public static class DeadzonePhase1Automation
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
         PlayerSettings.allowedAutorotateToLandscapeRight = true;
-        PlayerSettings.activeInputHandler = PlayerSettings.ActiveInputHandler.Both;
+        var projectSettings = System.IO.File.ReadAllText("ProjectSettings/ProjectSettings.asset");
+        if (!projectSettings.Contains("activeInputHandler: 2"))
+            throw new InvalidOperationException("Project Settings must enable both input backends (activeInputHandler: 2).");
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
         var mobileQualityIndex = Array.FindIndex(QualitySettings.names, name => name == "Mobile");
@@ -34,7 +36,7 @@ public static class DeadzonePhase1Automation
         QualitySettings.antiAliasing = 2;
         QualitySettings.vSyncCount = 0;
 
-        var packages = PackageInfo.GetAllRegisteredPackages();
+        var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages();
         VerifyPackage(packages, "com.unity.cinemachine", "6.7.0");
         VerifyPackage(packages, "com.unity.ai.navigation", "2.0.17");
         VerifyPackage(packages, "com.unity.render-pipelines.universal", "17.7.0");
@@ -47,7 +49,7 @@ public static class DeadzonePhase1Automation
                   "orientation=LandscapeRight input=Both androidArch=ARM64");
     }
 
-    private static void VerifyPackage(PackageInfo[] packages, string packageName, string expectedVersion)
+    private static void VerifyPackage(UnityEditor.PackageManager.PackageInfo[] packages, string packageName, string expectedVersion)
     {
         var package = packages.FirstOrDefault(item => item.name == packageName);
         if (package == null)
