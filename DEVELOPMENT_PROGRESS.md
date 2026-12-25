@@ -52,7 +52,7 @@
 
 - Local Git repository on `main` with a Unity-appropriate `.gitignore`.
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
-- Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint is being created for the player, camera, HUD and documentation.
+- Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint: `1a5d5ed` (`Complete Phase 3 player controller and mobile controls`), including player, camera, HUD and documentation.
 
 ## Phase boundary
 
