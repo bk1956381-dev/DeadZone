@@ -68,4 +68,15 @@
 
 ## Phase boundary
 
-Phase 3 is approved and complete. Phase 4 setup and its 15 automated Play Mode checks passed in Unity Editor. Physical Android multi-touch and device performance remain pending. Stop here and wait for user approval before Phase 5.
+Phase 4 is approved and complete. Phase 5 implementation and its automated Play Mode suite passed in Unity Editor. Physical Android multi-touch and device performance remain pending. Phase 6 has not started.
+
+## Phase 5 - Survival mechanics and missions
+
+**Status: implementation and Unity Editor validation complete; awaiting user review before Phase 6.** Added `PlayerHealth`, one-use `MedicalKit` pickups, `SupplyCollectible`, `GameManager`, `EscapeGate` and `GameplayHUD`. The town scene has three medical kits, five supply crates, a 180-second countdown, a gate that unlocks at five supplies, pause/resume, score, and victory/defeat/restart handling. Ending the mission disables player input, zombie combat and spawning. The existing zombie attack now connects to the player's `IDamageReceiver` implementation. The visuals use generated low-cost primitives and shared materials; health and mission flow are ready for later UI refinement.
+
+- `DeadZone > Phase 5 > Build Survival Mission Systems` completed and logged `PHASE5_SETUP_OK health=100 supplies=5 medicalKits=3 timer=180 gate=locked gameplayHUD=true`.
+- `DeadZone > Phase 5 > Run Survival Mission Play Mode Checks` completed in Unity Play Mode and logged `PHASE5_PLAYMODE_OK allChecks=True`. The test runner covered initial player state and mission values, timer countdown and pause, time formatting, zombie attack damage and cooldown, kit placement/healing/one-use/full-health behavior, supply collection and scoring, gate lock/unlock/victory, timer stop on ending, restart scene reload, timer expiry defeat, zero-health defeat and health clamping.
+- The first test pass exposed a test-runner race while waiting for the restart scene to reload. The runner now waits for the new scene and rebinds references before continuing; the full rerun passed.
+- After recompilation, Unity Console showed **0 errors and 0 warnings**. The passing run logged 44 informational messages, including the final all-checks success.
+- Captures: `Assets/Deadzone/Screenshots/Phase5_Gameplay_HUD.png`, `Phase5_MedicalKit.png`, `Phase5_Supply_Crate.png` and `Phase5_Evacuation_Gate.png`.
+- Physical Android multi-touch and device performance remain untested. The generated visual assets and HUD are temporary; Phase 6 UI flow and Phase 7 art/animation/audio are still planned. No APK build was performed.

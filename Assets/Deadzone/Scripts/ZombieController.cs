@@ -24,6 +24,7 @@ public class ZombieController : MonoBehaviour
     private float attackTimer;
     private Vector3 lastDestination;
     private bool warnedAboutNavMesh;
+    private bool combatEnabled = true;
 
     public ZombieState State { get; private set; } = ZombieState.Idle;
     public Transform Target => player;
@@ -69,6 +70,11 @@ public class ZombieController : MonoBehaviour
 
     private void Update()
     {
+        if (!combatEnabled)
+        {
+            SetIdle();
+            return;
+        }
         if (player == null)
         {
             SetIdle();
@@ -110,6 +116,12 @@ public class ZombieController : MonoBehaviour
             lastDestination = player.position;
             destinationTimer = destinationRefreshInterval;
         }
+    }
+
+    public void SetCombatEnabled(bool enabled)
+    {
+        combatEnabled = enabled;
+        if (!enabled) SetIdle();
     }
 
     private void SetIdle()

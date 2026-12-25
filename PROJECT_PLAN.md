@@ -46,4 +46,8 @@ Complete. The user confirmed all eight Unity Editor manual tests passed: directi
 
 ## Phase 4 result
 
-Validated in Unity Editor. The `Zombie.prefab` uses a separate stylized model hierarchy, shared materials, CapsuleCollider, NavMeshAgent, Zombie tag/layer and procedural idle/movement/attack motion. `DeadzoneTown` has a configured SpawnManager using six existing markers, initial count 3 and active cap 6. Editor Play Mode checks passed for idle/detection/chase, NavMesh route completion, attack damage and cooldown, spawn validity and cap. The player-and-zombie capture is `Assets/Deadzone/Screenshots/Phase4_Player_Zombies.png`. See `DEVELOPMENT_PROGRESS.md` for the full test list and pending physical Android tests. Wait for user approval before Phase 5.
+Validated in Unity Editor. The `Zombie.prefab` uses a separate stylized model hierarchy, shared materials, CapsuleCollider, NavMeshAgent, Zombie tag/layer and procedural idle/movement/attack motion. `DeadzoneTown` has a configured SpawnManager using six existing markers, initial count 3 and active cap 6. All 15 Editor Play Mode checks passed. The player-and-zombie capture is `Assets/Deadzone/Screenshots/Phase4_Player_Zombies.png`.
+
+## Phase 5 result
+
+Implemented and validated in Unity Editor. `DeadzoneTown` now has player health, one-use medical kits, five supply pickups with score, a 180-second mission timer, pause/resume, an evacuation gate locked until all supplies are collected, and victory/defeat/restart flow. The temporary HUD displays health, supplies, score, timer and objective. The complete automated Play Mode suite logged `PHASE5_PLAYMODE_OK allChecks=True`; Console showed 0 errors and 0 warnings after recompilation. See `DEVELOPMENT_PROGRESS.md` for individual checks and screenshots. Physical Android multi-touch and device performance remain pending. Phase 6 has not started.
