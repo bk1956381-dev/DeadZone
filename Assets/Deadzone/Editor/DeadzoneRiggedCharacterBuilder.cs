@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -14,10 +15,17 @@ public static class DeadzoneRiggedCharacterBuilder
 
     public static GameObject[] BuildAll()
     {
-        EnsureFolder("Assets/Deadzone", "Animations");
-        EnsureFolder("Assets/Deadzone", "Materials");
-        if (!AssetDatabase.IsValidFolder("Assets/Deadzone/Models/Generated")) AssetDatabase.CreateFolder("Assets/Deadzone/Models", "Generated");
-        if (!AssetDatabase.IsValidFolder(MaterialFolder)) AssetDatabase.CreateFolder("Assets/Deadzone/Materials", "Phase7Characters");
+        EnsureAssetFolder(AnimationFolder);
+        EnsureAssetFolder(MaterialFolder);
+        EnsureAssetFolder("Assets/Deadzone/Models/Generated");
+        EnsureAssetFolder("Assets/Deadzone/Prefabs/Player");
+        EnsureAssetFolder("Assets/Deadzone/Prefabs/Zombies");
+
+        if (!AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath))
+            throw new FileNotFoundException("The existing functional player prefab is required for Phase 7 setup.", PlayerPath);
+        if (!AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePath))
+            throw new FileNotFoundException("The existing functional base zombie prefab is required for Phase 7 setup.", ZombiePath);
+
         var playerController = BuildPlayerController();
         var zombieController = BuildZombieController();
         var playerPalette = MakePalette("Survivor", new[] { new Color(.25f,.33f,.20f), new Color(.48f,.33f,.23f), new Color(.15f,.19f,.17f), new Color(.12f,.10f,.075f), new Color(.20f,.25f,.17f) });
@@ -74,46 +82,77 @@ public static class DeadzoneRiggedCharacterBuilder
 
     private static void BuildPrefab(string path, string modelName, bool zombie, int variation, Material[] palette, AnimatorController controller)
     {
-        var root = PrefabUtility.LoadPrefabContents(path);
-        if (root == null) throw new System.InvalidOperationException("Could not open existing prefab: " + path);
-        var old = root.transform.Find(modelName);
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-        var model = new GameObject(modelName);
-        model.transform.SetParent(root.transform, false);
-        model.transform.localScale = Vector3.one * .9f;
-        if (zombie && variation == 2) model.transform.localScale = new Vector3(1.01f, .97f, 1.01f);
-        if (zombie) model.transform.localRotation = Quaternion.Euler(variation == 2 ? 13f : 8f, 0f, 0f);
+        EnsureAssetFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+        if (!AssetDatabase.LoadAssetAtPath<GameObject>(path))
+        {
+            if (!zombie || path == ZombiePath)
+                throw new FileNotFoundException("Required functional base prefab was not found; no blank prefab was created.", path);
 
-        var rig = new GameObject("Rig").transform;
-        rig.SetParent(model.transform, false);
-        var bones = MakeRig(rig);
-        var mesh = BuildSkinnedMesh(zombie, variation, palette, bones, zombie ? "Zombie_" + new[] { "Standard", "Damaged", "Heavy" }[variation] : "Survivor");
-        var renderer = model.gameObject.AddComponent<SkinnedMeshRenderer>();
-        renderer.sharedMesh = mesh;
-        renderer.sharedMaterials = palette;
-        renderer.rootBone = bones[0];
-        renderer.bones = bones;
-        renderer.localBounds = new Bounds(new Vector3(0f, .95f, 0f), new Vector3(1.35f, 2.2f, 1.15f));
-        var animator = model.gameObject.AddComponent<Animator>();
-        animator.runtimeAnimatorController = controller;
-        animator.avatar = BuildHumanoidAvatar(model, zombie ? "Zombie_" + new[] { "Standard", "Damaged", "Heavy" }[variation] : "Survivor");
-        animator.applyRootMotion = false;
-        if (zombie)
-        {
-            var ai = root.GetComponent<ZombieController>();
-            var animation = root.GetComponent<ZombieAnimation>();
-            if (animation == null) animation = root.AddComponent<ZombieAnimation>();
-            animation.Configure(ai, animator, null, null, null, null);
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePath);
+            if (!source)
+                throw new FileNotFoundException("Cannot create a zombie variation because the functional base zombie prefab is missing.", ZombiePath);
+            ValidateFunctionalZombie(source, ZombiePath);
+            if (!AssetDatabase.CopyAsset(ZombiePath, path))
+                throw new System.InvalidOperationException("Unity could not clone the base zombie prefab to " + path + ".");
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         }
-        else
+
+        var root = PrefabUtility.LoadPrefabContents(path);
+        if (root == null) throw new System.InvalidOperationException("Prefab exists but Unity could not open it: " + path);
+        try
         {
-            var movement = root.GetComponent<PlayerController>();
-            var animation = root.GetComponent<PlayerAnimation>();
-            if (animation == null) animation = root.AddComponent<PlayerAnimation>();
-            animation.Configure(movement, animator, null, null, null, null);
+            if (zombie) ValidateFunctionalZombie(root, path);
+            var old = root.transform.Find(modelName);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var model = new GameObject(modelName);
+            model.transform.SetParent(root.transform, false);
+            model.transform.localScale = Vector3.one * .9f;
+            if (zombie && variation == 2) model.transform.localScale = new Vector3(1.01f, .97f, 1.01f);
+            if (zombie) model.transform.localRotation = Quaternion.Euler(variation == 2 ? 13f : 8f, 0f, 0f);
+
+            var rig = new GameObject("Rig").transform;
+            rig.SetParent(model.transform, false);
+            var bones = MakeRig(rig);
+            var assetName = zombie ? "Zombie_" + new[] { "Standard", "Damaged", "Heavy" }[variation] : "Survivor";
+            var mesh = BuildSkinnedMesh(zombie, variation, palette, bones, assetName);
+            var renderer = model.gameObject.AddComponent<SkinnedMeshRenderer>();
+            renderer.sharedMesh = mesh;
+            renderer.sharedMaterials = palette;
+            renderer.rootBone = bones[0];
+            renderer.bones = bones;
+            renderer.localBounds = new Bounds(new Vector3(0f, .95f, 0f), new Vector3(1.35f, 2.2f, 1.15f));
+            var animator = model.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.avatar = BuildHumanoidAvatar(model, assetName);
+            animator.applyRootMotion = false;
+            if (zombie)
+            {
+                var ai = root.GetComponent<ZombieController>();
+                var animation = root.GetComponent<ZombieAnimation>();
+                if (animation == null) animation = root.AddComponent<ZombieAnimation>();
+                animation.Configure(ai, animator, null, null, null, null);
+            }
+            else
+            {
+                var movement = root.GetComponent<PlayerController>();
+                var animation = root.GetComponent<PlayerAnimation>();
+                if (animation == null) animation = root.AddComponent<PlayerAnimation>();
+                animation.Configure(movement, animator, null, null, null, null);
+            }
+            var savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            if (savedPrefab == null) throw new System.InvalidOperationException("Unity failed to save generated prefab: " + path);
         }
-        PrefabUtility.SaveAsPrefabAsset(root, path);
-        PrefabUtility.UnloadPrefabContents(root);
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static void ValidateFunctionalZombie(GameObject prefab, string path)
+    {
+        if (prefab.GetComponent<ZombieController>() == null || prefab.GetComponent<UnityEngine.AI.NavMeshAgent>() == null ||
+            prefab.GetComponentInChildren<Collider>(true) == null)
+            throw new System.InvalidOperationException("Zombie prefab must retain its ZombieController, NavMeshAgent and collider before visual replacement: " + path);
     }
 
     private static Transform[] MakeRig(Transform rig)
@@ -191,9 +230,17 @@ public static class DeadzoneRiggedCharacterBuilder
         for (var i = 0; i < bones.Length; i++) bindposes[i] = bones[i].worldToLocalMatrix;
         mesh.bindposes = bindposes;
         var meshPath = "Assets/Deadzone/Models/Generated/" + assetName + "_SkinnedMesh.asset";
-        AssetDatabase.DeleteAsset(meshPath);
+        var existingMesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+        if (existingMesh != null)
+        {
+            // Keep the existing asset GUID so any already-saved prefab references remain valid.
+            EditorUtility.CopySerialized(mesh, existingMesh);
+            EditorUtility.SetDirty(existingMesh);
+            Object.DestroyImmediate(mesh);
+            return existingMesh;
+        }
         AssetDatabase.CreateAsset(mesh, meshPath);
-        return mesh;
+        return AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
     }
 
     private static Material[] MakePalette(string prefix, Color[] colors)
@@ -255,7 +302,13 @@ public static class DeadzoneRiggedCharacterBuilder
         if (avatar == null || !avatar.isValid || !avatar.isHuman)
             throw new System.InvalidOperationException("Unity could not validate the generated Humanoid Avatar for " + assetName + ". Check bone proportions and mappings.");
         var path = "Assets/Deadzone/Models/Generated/" + assetName + "_HumanoidAvatar.asset";
-        AssetDatabase.DeleteAsset(path);
+        var existingAvatar = AssetDatabase.LoadAssetAtPath<Avatar>(path);
+        if (existingAvatar != null)
+        {
+            // The generated skeleton layout is stable; reuse the persisted valid avatar and its GUID.
+            Object.DestroyImmediate(avatar);
+            return existingAvatar;
+        }
         avatar.name = assetName + " Humanoid Avatar";
         AssetDatabase.CreateAsset(avatar, path);
         return AssetDatabase.LoadAssetAtPath<Avatar>(path);
@@ -274,7 +327,8 @@ public static class DeadzoneRiggedCharacterBuilder
     private static AnimatorController BuildPlayerController()
     {
         var path = AnimationFolder + "/Survivor_Animator.controller";
-        AssetDatabase.DeleteAsset(path);
+        var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+        if (existing != null) return existing;
         var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
         AddParameters(controller, true);
         var idle = SaveClip("Survivor_Idle", true, new Dictionary<string,float>());
@@ -301,7 +355,8 @@ public static class DeadzoneRiggedCharacterBuilder
     private static AnimatorController BuildZombieController()
     {
         var path = AnimationFolder + "/Zombie_Animator.controller";
-        AssetDatabase.DeleteAsset(path);
+        var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+        if (existing != null) return existing;
         var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
         AddParameters(controller, false);
         var idle = SaveClip("Zombie_Idle", true, new Dictionary<string,float>{{"Spine",-3f},{"Arm_L",-7f},{"Arm_R",-9f}});
@@ -338,6 +393,9 @@ public static class DeadzoneRiggedCharacterBuilder
 
     private static AnimationClip SaveClip(string name, bool loop, Dictionary<string,float> poses, float loopDuration = 0f)
     {
+        var file = AnimationFolder + "/" + name + ".anim";
+        var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(file);
+        if (existing != null) return existing;
         var clip = new AnimationClip { name=name, frameRate=30f };
         var duration = loop ? (loopDuration > 0f ? loopDuration : 1f) : .55f;
         foreach (var bone in BoneNames)
@@ -351,10 +409,8 @@ public static class DeadzoneRiggedCharacterBuilder
             AnimationUtility.SetEditorCurve(clip,binding,curve);
         }
         clip.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
-        var file = AnimationFolder + "/" + name + ".anim";
-        AssetDatabase.DeleteAsset(file);
         AssetDatabase.CreateAsset(clip,file);
-        return clip;
+        return AssetDatabase.LoadAssetAtPath<AnimationClip>(file);
     }
 
     private sealed class LowPolyMeshData
@@ -430,9 +486,17 @@ public static class DeadzoneRiggedCharacterBuilder
         }
     }
 
-    private static void EnsureFolder(string parent,string child)
+    private static void EnsureAssetFolder(string assetPath)
     {
-        var path=parent+"/"+child;
-        if(!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent,child);
+        assetPath = assetPath.Replace('\\', '/').TrimEnd('/');
+        if (AssetDatabase.IsValidFolder(assetPath)) return;
+        var parent = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
+        var folderName = Path.GetFileName(assetPath);
+        if (string.IsNullOrEmpty(parent) || string.IsNullOrEmpty(folderName))
+            throw new System.ArgumentException("Invalid Unity asset folder path: " + assetPath);
+        if (!AssetDatabase.IsValidFolder(parent)) EnsureAssetFolder(parent);
+        if (!AssetDatabase.IsValidFolder(assetPath)) AssetDatabase.CreateFolder(parent, folderName);
+        if (!AssetDatabase.IsValidFolder(assetPath))
+            throw new System.InvalidOperationException("Unity could not create asset directory: " + assetPath);
     }
 }

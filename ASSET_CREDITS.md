@@ -1,32 +1,30 @@
 # DeadZone Asset Credits
 
-## Imported into the project
+## Imported assets
 
-No third-party character, animation, vehicle, building or audio asset has been imported during Phase 7 so far. Existing town meshes and materials are project-generated Unity assets.
+No third-party character, animation, town-detail or audio asset is imported yet. The project currently has an original generated low-poly survivor and base zombie, with generated animation assets. Their appearance and animation are not verified in Play Mode.
 
-## Original project generated art (automation authored; Editor run pending)
+## Character and animation import instructions
 
-- `Assets/Deadzone/Editor/DeadzoneRiggedCharacterBuilder.cs` creates original bone-weighted low-poly character meshes, a parent bone rig and Humanoid Avatar mappings, Animator Controllers and animation clips. No third-party art is used for these generated assets.
-- Status: the builder compiles but has not been executed inside the Unity Editor. The generated mesh, material and animation assets do not exist yet.
+- **Quaternius, Zombie Apocalypse Kit** - [official pack page](https://quaternius.com/packs/zombieapocalypsekit.html)
+- The official page lists FBX, OBJ, glTF and Blend, CC0, four playable characters, four enemies and 20 animations per character. Use the free download and retain its included license text. No attribution is required under CC0.
+- Manual import: download and extract the archive; create `Assets/Deadzone/Art/Quaternius/ZombieApocalypseKit/`; copy the survivor and zombie FBX files, textures and license text there. Select each character FBX in Unity, set **Rig > Animation Type** to **Humanoid**, set **Avatar Definition** to **Create From This Model**, then click **Apply**. For animation FBX files, use **Humanoid**, choose **Copy From Other Avatar**, assign the matching character Avatar and click **Apply**.
+- Add each imported visual model as a child of the existing Player/Zombie gameplay prefab root. Keep its controller, NavMeshAgent, collider and damage components on the root. Inspect the archive's FBX names before wiring exact prefab references.
+- Status: not downloaded or imported. The generated low-poly rigs are temporary. Running the procedural builder again replaces those model children.
 
-## Selected free character and animation source (download pending)
+## Town-detail import instructions
 
-- **Quaternius, Zombie Apocalypse Kit** — https://quaternius.com/packs/zombieapocalypsekit.html
-- Page lists FBX, OBJ, Blend and glTF formats and CC0; it describes four playable characters, four enemies and 20 animations per character. Recommended Unity import format: FBX. Use the survivor and zombie models plus their included animations. No attribution is required under CC0, but retaining the downloaded license file is recommended.
-- Status: not downloaded or imported. The free Download control requires a browser download. Import the extracted FBX files under `Assets/Deadzone/Art/Quaternius/ZombieApocalypseKit/` and include the license text. Configure character FBX files as Humanoid and animation FBX files to use the character Avatar.
+- **Quaternius, Downtown City MegaKit** - [official pack page](https://quaternius.com/packs/downtowncitymegakit.html)
+- The official page lists FBX, Blend and glTF and CC0. It says only a portion of the pack is free; use the free portion unless a separate purchase is authorized.
+- Manual import: download the free portion, extract it, create `Assets/Deadzone/Art/Quaternius/DowntownCityMegaKit/`, then copy selected FBX files, required textures and included license text there. Select each environment FBX and use **Materials > Extract Textures** if Unity did not import textures beside it. Place only static props or facade details; keep the existing gameplay colliders, roads, NavMesh and marker locations. Review each mesh in Scene and Game views before replacing anything.
+- Status: not downloaded or imported. Review the imported models and placement before counting this as a visual improvement.
 
-## Selected free town-detail source (download pending)
+## Generated audio
 
-- **Quaternius, Downtown City MegaKit** — https://quaternius.com/packs/downtowncitymegakit.html
-- Page lists CC0 and FBX, Blend and glTF formats, modular buildings, street pieces and seven example buildings. Use FBX pieces for selected storefront/road replacement and detail only; do not replace gameplay colliders or marker locations wholesale.
-- Status: not downloaded or imported. Import only selected FBX and texture files under `Assets/Deadzone/Art/Quaternius/DowntownCityMegaKit/`; retain its license text. The kit advertises an optional Unity URP source project, but no paid source purchase is needed for the listed free asset portion.
+- A 60-second instrumental ambient music draft was generated with OpenAI Sound for this project.
+- Status: this workspace does not expose a local-file transfer tool for its WAV. It has not been imported or assigned to an AudioSource. No audible playback is claimed. AudioManager's gameplay hooks remain silent until local clips are imported and assigned.
 
-## Generated audio (local transfer pending)
+## License notes
 
-- A 60-second instrumental ambient music draft was generated with OpenAI Sound for this project: quiet late-afternoon abandoned-town texture, low sustained pads, airy wind and restrained pulse; no vocals or weapon sounds.
-- Status: the generation completed, but this workspace does not currently expose a local-file transfer tool for the generated WAV. It has not been imported or assigned to an AudioSource. No audio playback is claimed yet.
-
-## Attribution and license notes
-
-- The Quaternius pages show CC0 for the listed packs. Verify and preserve the license text included with each downloaded archive before redistribution.
-- Do not add Mixamo content until its current terms are reviewed for this project's distribution needs. No Mixamo assets are used.
+- Preserve the license text from each downloaded archive. Quaternius' [FAQ](https://quaternius.com/faq) says license details are listed on each pack page and included as a text file in downloads.
+- Do not add Mixamo content until its current terms are reviewed. No Mixamo assets are used.

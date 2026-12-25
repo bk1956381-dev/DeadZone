@@ -39,7 +39,7 @@ public partial class GameManager : MonoBehaviour
     public event Action<int, int, int> MissionChanged;
     public event Action<string> MissionNotice;
 
-    public void NotifyMedicalRecovery(int amount) => MissionNotice?.Invoke("MEDICAL KIT  +" + amount + " HEALTH");
+    public void NotifyMedicalRecovery(int amount) => MissionNotice?.Invoke("MEDICAL KIT  +" + amount + " HP");
 
     public void Configure(PlayerHealth health, PlayerController controller, PlayerInput input, SpawnManager spawner, EscapeGate gate, GameplayHUD hud)
     {
@@ -49,6 +49,13 @@ public partial class GameManager : MonoBehaviour
         spawnManager = spawner;
         escapeGate = gate;
         gameplayHUD = hud;
+    }
+
+    /// <summary>Sets the intended Phase 5/7 mission values when repairing a serialized scene.</summary>
+    public void ConfigurePlayableMission(int suppliesRequired = 5, float durationSeconds = 180f)
+    {
+        requiredSupplies = Mathf.Max(1, suppliesRequired);
+        missionDuration = Mathf.Max(1f, durationSeconds);
     }
 
     private void Awake()
@@ -103,8 +110,11 @@ public partial class GameManager : MonoBehaviour
             escapeGate.SetLocked(false);
             AudioManager.Instance?.PlayGateUnlocked();
         }
-        if (suppliesCollected == requiredSupplies) MissionNotice?.Invoke("ALL SUPPLIES SECURED — REACH THE GATE");
-        else MissionNotice?.Invoke("SUPPLY SECURED  " + suppliesCollected + " / " + requiredSupplies);
+        var scoreNotice = "+" + Mathf.Max(0, points) + " Score";
+        if (suppliesCollected == requiredSupplies)
+            MissionNotice?.Invoke(scoreNotice + "\nEvacuation gate unlocked! Reach the exit.");
+        else
+            MissionNotice?.Invoke(scoreNotice + "\nSupplies: " + suppliesCollected + "/" + requiredSupplies);
         if (gameplayHUD != null) gameplayHUD.Refresh();
         return true;
     }

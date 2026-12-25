@@ -6,9 +6,29 @@ public class MedicalKit : MonoBehaviour
 {
     [SerializeField, Min(1)] private int healingAmount = 25;
     private bool consumed;
+    private Transform visualIndicator;
+    private Vector3 visualIndicatorBasePosition;
+    private float visualTime;
 
     public int HealingAmount => healingAmount;
     public bool IsConsumed => consumed;
+    public void ConfigureHealingAmount(int amount) => healingAmount = Mathf.Max(1, amount);
+
+    private void Awake()
+    {
+        visualIndicator = transform.Find("Phase7 Pickup Indicator");
+        if (visualIndicator != null) visualIndicatorBasePosition = visualIndicator.localPosition;
+    }
+
+    private void Update()
+    {
+        if (visualIndicator == null || consumed) return;
+        visualTime += Time.deltaTime;
+        var position = visualIndicatorBasePosition;
+        position.y += Mathf.Sin(visualTime * 1.7f) * .12f;
+        visualIndicator.localPosition = position;
+        visualIndicator.Rotate(0f, 28f * Time.deltaTime, 0f, Space.Self);
+    }
 
     private void OnTriggerEnter(Collider other)
     {

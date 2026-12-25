@@ -12,6 +12,7 @@ public class GameplayHUD : MonoBehaviour
     [SerializeField] private Text scoreText;
     [SerializeField] private Text timerText;
     [SerializeField] private Text objectiveText;
+    [SerializeField] private Text directionText;
     [SerializeField] private Text notificationText;
     [SerializeField] private Button pauseButton;
     [SerializeField] private GameObject legacyResultOverlay;
@@ -25,6 +26,8 @@ public class GameplayHUD : MonoBehaviour
     private Image damageFlash;
     private int lastHealth = -1;
     private bool lowTimeNoticeShown;
+    private float directionRefreshTimer;
+    public bool HasCoreBindings => healthText != null && healthFill != null && suppliesText != null && scoreText != null && timerText != null && objectiveText != null;
 
     public void Configure(PlayerHealth health, GameManager manager, Text healthLabel, Image healthBar, Text suppliesLabel, Text scoreLabel, Text timerLabel, Text objectiveLabel, GameObject overlay, Text resultLabel, Button restart)
     {
@@ -44,6 +47,20 @@ public class GameplayHUD : MonoBehaviour
         damageFlash = transform.Find("Damage Flash")?.GetComponent<Image>();
         Refresh();
     }
+
+    /// <summary>Reconnects the gameplay data sources without replacing the saved HUD layout.</summary>
+    public void BindGameplaySystems(PlayerHealth health, GameManager manager)
+    {
+        if (gameManager != null) { gameManager.StateChanged -= OnStateChanged; gameManager.MissionNotice -= ShowNotice; }
+        if (playerHealth != null) playerHealth.HealthChanged -= OnHealthChanged;
+        playerHealth = health;
+        gameManager = manager;
+        if (directionText == null) directionText = transform.Find("Mission Panel/Direction Guidance")?.GetComponent<Text>();
+        if (Application.isPlaying) Subscribe();
+        Refresh();
+    }
+
+    public void BindDirectionGuidance(Text label) => directionText = label;
 
     private void Start()
     {
@@ -75,7 +92,7 @@ public class GameplayHUD : MonoBehaviour
         if (gameManager == null || playerHealth == null) return;
         if (gameManager.RemainingTime > 30f) lowTimeNoticeShown = false;
         UpdateHealth(playerHealth.CurrentHealth, playerHealth.MaximumHealth);
-        if (suppliesText != null) suppliesText.text = "SUPPLIES  " + gameManager.SuppliesCollected + " / " + gameManager.RequiredSupplies;
+        if (suppliesText != null) suppliesText.text = "Supplies: " + gameManager.SuppliesCollected + "/" + gameManager.RequiredSupplies;
         if (scoreText != null) scoreText.text = "SCORE  " + gameManager.Score.ToString("0000");
         if (timerText != null)
         {
@@ -88,8 +105,51 @@ public class GameplayHUD : MonoBehaviour
             ShowNotice("LOW TIME  REACH THE EVACUATION GATE");
         }
         if (objectiveText != null)
-            objectiveText.text = gameManager.SuppliesCollected < gameManager.RequiredSupplies ? "OBJECTIVE  Collect all " + gameManager.RequiredSupplies + " supply boxes" : "OBJECTIVE  Reach the evacuation gate";
+            objectiveText.text = gameManager.SuppliesCollected < gameManager.RequiredSupplies
+                ? "Collect " + gameManager.RequiredSupplies + " supply crates and reach the evacuation gate before time runs out."
+                : "Evacuation gate unlocked! Reach the exit.";
+        UpdateDirectionGuidance();
         OnStateChanged(gameManager.State);
+    }
+
+    private void UpdateDirectionGuidance()
+    {
+        directionRefreshTimer -= Time.unscaledDeltaTime;
+        if (directionRefreshTimer > 0f) return;
+        directionRefreshTimer = .5f;
+        if (directionText == null) directionText = transform.Find("Mission Panel/Direction Guidance")?.GetComponent<Text>();
+        if (directionText == null || playerHealth == null || gameManager == null) return;
+
+        Transform target = null;
+        var label = "NEXT SUPPLY";
+        var nearestDistance = float.MaxValue;
+        if (gameManager.SuppliesCollected < gameManager.RequiredSupplies)
+        {
+            var supplies = UnityEngine.Object.FindObjectsByType<SupplyCollectible>();
+            foreach (var supply in supplies)
+            {
+                if (supply == null || !supply.gameObject.activeInHierarchy) continue;
+                var distance = Vector3.Distance(playerHealth.transform.position, supply.transform.position);
+                if (distance >= nearestDistance) continue;
+                nearestDistance = distance;
+                target = supply.transform;
+            }
+        }
+        else
+        {
+            var gate = UnityEngine.Object.FindAnyObjectByType<EscapeGate>();
+            if (gate != null) { target = gate.transform; label = "EVACUATION EXIT"; nearestDistance = Vector3.Distance(playerHealth.transform.position, target.position); }
+        }
+
+        if (target == null)
+        {
+            directionText.text = gameManager.SuppliesCollected < gameManager.RequiredSupplies ? "SUPPLY CRATES: " + gameManager.SuppliesCollected + "/" + gameManager.RequiredSupplies : "EVACUATION GATE UNLOCKED";
+            return;
+        }
+        var cameraTransform = Camera.main != null ? Camera.main.transform : playerHealth.transform;
+        var localDirection = cameraTransform.InverseTransformDirection(target.position - cameraTransform.position);
+        var arrow = Mathf.Abs(localDirection.x) > .35f ? (localDirection.x < 0f ? "LEFT" : "RIGHT") : (localDirection.z < 0f ? "BACK" : "AHEAD");
+        directionText.text = label + "  " + Mathf.RoundToInt(nearestDistance) + " m  " + arrow;
     }
     private void UpdateHealth(int current, int maximum)
     {

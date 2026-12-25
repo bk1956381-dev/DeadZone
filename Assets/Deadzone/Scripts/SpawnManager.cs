@@ -12,7 +12,7 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] private int initialZombieCount = 3;
     [SerializeField] private int maximumActiveZombies = 6;
     [SerializeField] private float spawnInterval = 8f;
-    [SerializeField] private float minimumPlayerDistance = 12f;
+    [SerializeField] private float minimumPlayerDistance = 8.5f;
     [SerializeField] private float minimumZombieSpacing = 5.5f;
     [SerializeField] private float navMeshSampleRadius = 3f;
     [SerializeField] private float zombieMoveSpeed = 2.8f;
@@ -29,7 +29,13 @@ public class SpawnManager : MonoBehaviour
     public int ActiveCount { get { RemoveDestroyedZombies(); return activeZombies.Count; } }
     public int MaximumActiveZombies => maximumActiveZombies;
     public float SpawnInterval => spawnInterval;
+    public int InitialZombieCount => initialZombieCount;
+    public float MinimumPlayerDistance => minimumPlayerDistance;
+    public GameObject ZombiePrefab => zombiePrefab;
+    public Transform[] SpawnPoints => spawnPoints;
     public IReadOnlyList<GameObject> ActiveZombies => activeZombies;
+
+    private void Awake() => SanitizeZombiePrefabs();
 
     public void Configure(GameObject prefab, Transform target, Transform[] points)
     {
@@ -40,8 +46,34 @@ public class SpawnManager : MonoBehaviour
 
     public void SetZombieVariations(GameObject[] variations)
     {
-        zombieVariations = variations;
+        var valid = new List<GameObject>();
+        if (variations != null)
+            foreach (var prefab in variations)
+                if (prefab != null && !valid.Contains(prefab)) valid.Add(prefab);
+        zombieVariations = valid.ToArray();
         if (zombieVariations != null && zombieVariations.Length > 0) zombiePrefab = zombieVariations[0];
+    }
+
+    private void SanitizeZombiePrefabs()
+    {
+        if (zombieVariations == null || zombieVariations.Length == 0) return;
+        var valid = new List<GameObject>();
+        foreach (var prefab in zombieVariations)
+            if (prefab != null && !valid.Contains(prefab)) valid.Add(prefab);
+        zombieVariations = valid.ToArray();
+        if (zombiePrefab == null && zombieVariations.Length > 0) zombiePrefab = zombieVariations[0];
+    }
+
+    /// <summary>Restores the intended, visible Phase 7 start without changing the six-zombie cap.</summary>
+    public void ConfigureForPlayableStart(GameObject[] variations, Transform target, Transform[] points)
+    {
+        SetZombieVariations(variations);
+        player = target;
+        spawnPoints = points;
+        initialZombieCount = 3;
+        maximumActiveZombies = 6;
+        minimumPlayerDistance = 8.5f;
+        spawnInterval = Mathf.Max(5f, spawnInterval);
     }
 
     public void SetSpawningEnabled(bool enabled) => spawningEnabled = enabled;
@@ -63,7 +95,10 @@ public class SpawnManager : MonoBehaviour
             if (!attemptedPoints.Add(pointIndex)) continue;
             if (TrySpawnAt(spawnPoints[pointIndex])) created++;
         }
-        Debug.Log("PHASE4_INITIAL_SPAWN requested=" + targetCount + " spawned=" + created + " active=" + ActiveCount);
+        if (created < targetCount) created += SpawnNearPlayer(targetCount - created);
+        Debug.Log("PHASE4_INITIAL_SPAWN requested=" + targetCount + " spawned=" + created + " active=" + ActiveCount + " markers=" + (spawnPoints != null ? spawnPoints.Length : 0) + " max=" + maximumActiveZombies);
+        if (created < targetCount)
+            Debug.LogWarning("PHASE7_INITIAL_SPAWN_INCOMPLETE requested=" + targetCount + " spawned=" + created + "; check player/NavMesh placement and the zombie prefab reference.");
     }
 
     private void Start()
@@ -109,16 +144,26 @@ public class SpawnManager : MonoBehaviour
 
     private bool TrySpawnAt(Transform marker)
     {
-        if (marker == null || zombiePrefab == null || player == null || activeZombies.Count >= maximumActiveZombies) return false;
-        if (Vector3.Distance(marker.position, player.position) < minimumPlayerDistance) return false;
-        if (IsTooCloseToZombie(marker.position)) return false;
-        if (!NavMesh.SamplePosition(marker.position, out var hit, navMeshSampleRadius, NavMesh.AllAreas)) return false;
+        return marker != null && TrySpawnAtPosition(marker.position, marker.rotation, marker.name);
+    }
+
+    private bool TrySpawnAtPosition(Vector3 position, Quaternion rotation, string sourceName)
+    {
+        if (zombiePrefab == null || player == null || activeZombies.Count >= maximumActiveZombies) return false;
+        if (Vector3.Distance(position, player.position) < minimumPlayerDistance) return false;
+        if (IsTooCloseToZombie(position)) return false;
+        if (!NavMesh.SamplePosition(position, out var hit, navMeshSampleRadius, NavMesh.AllAreas)) return false;
         if (Vector3.Distance(hit.position, player.position) < minimumPlayerDistance) return false;
 
         var spawnPrefab = zombieVariations != null && zombieVariations.Length > 0
             ? zombieVariations[Random.Range(0, zombieVariations.Length)]
             : zombiePrefab;
-        var zombie = Instantiate(spawnPrefab, hit.position, marker.rotation, transform);
+        if (spawnPrefab == null) spawnPrefab = zombiePrefab;
+        if (spawnPrefab == null) return false;
+        var facePlayer = player.position - hit.position;
+        facePlayer.y = 0f;
+        var spawnRotation = facePlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(facePlayer) : rotation;
+        var zombie = Instantiate(spawnPrefab, hit.position, spawnRotation, transform);
         zombie.name = "Zombie_" + (activeZombies.Count + 1).ToString("00");
         var navAgent = zombie.GetComponent<NavMeshAgent>();
         if (navAgent == null || !navAgent.isOnNavMesh)
@@ -134,8 +179,31 @@ public class SpawnManager : MonoBehaviour
         controller.Configure(navAgent, zombieMoveSpeed, detectionRadius, attackRange, attackDamage, attackCooldown);
         controller.SetTarget(player);
         activeZombies.Add(zombie);
-        Debug.Log("PHASE4_ZOMBIE_SPAWNED name=" + zombie.name + " point=" + marker.name + " active=" + activeZombies.Count);
+        Debug.Log("PHASE4_ZOMBIE_SPAWNED name=" + zombie.name + " point=" + sourceName + " distance=" + Vector3.Distance(hit.position, player.position).ToString("F1") + " active=" + activeZombies.Count);
         return true;
+    }
+
+    private int SpawnNearPlayer(int requested)
+    {
+        if (player == null || zombiePrefab == null || maximumActiveZombies <= activeZombies.Count) return 0;
+        var created = 0;
+        var ringRadius = minimumPlayerDistance + 1.25f;
+        var angleOffset = Random.Range(0f, 360f);
+        const int candidateCount = 16;
+        for (var i = 0; i < candidateCount && created < requested && activeZombies.Count < maximumActiveZombies; i++)
+        {
+            var angle = (angleOffset + 360f * i / candidateCount) * Mathf.Deg2Rad;
+            var direction = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+            var desired = player.position + direction * ringRadius;
+            if (!NavMesh.SamplePosition(desired, out var hit, navMeshSampleRadius + 1f, NavMesh.AllAreas)) continue;
+            if (Vector3.Distance(hit.position, player.position) < minimumPlayerDistance) continue;
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(player.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            if (TrySpawnAtPosition(hit.position, Quaternion.identity, "near-player-fallback")) created++;
+        }
+        if (created > 0)
+            Debug.Log("PHASE7_NEAR_START_ZOMBIES spawned=" + created + " radius=" + ringRadius.ToString("F1") + " maxActive=" + maximumActiveZombies);
+        return created;
     }
 
     private bool IsTooCloseToZombie(Vector3 position)
