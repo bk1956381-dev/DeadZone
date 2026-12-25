@@ -6,6 +6,7 @@ using UnityEngine.AI;
 public class SpawnManager : MonoBehaviour
 {
     [SerializeField] private GameObject zombiePrefab;
+    [SerializeField] private GameObject[] zombieVariations;
     [SerializeField] private Transform player;
     [SerializeField] private Transform[] spawnPoints;
     [SerializeField] private int initialZombieCount = 3;
@@ -35,6 +36,12 @@ public class SpawnManager : MonoBehaviour
         zombiePrefab = prefab;
         player = target;
         spawnPoints = points;
+    }
+
+    public void SetZombieVariations(GameObject[] variations)
+    {
+        zombieVariations = variations;
+        if (zombieVariations != null && zombieVariations.Length > 0) zombiePrefab = zombieVariations[0];
     }
 
     public void SetSpawningEnabled(bool enabled) => spawningEnabled = enabled;
@@ -108,7 +115,10 @@ public class SpawnManager : MonoBehaviour
         if (!NavMesh.SamplePosition(marker.position, out var hit, navMeshSampleRadius, NavMesh.AllAreas)) return false;
         if (Vector3.Distance(hit.position, player.position) < minimumPlayerDistance) return false;
 
-        var zombie = Instantiate(zombiePrefab, hit.position, marker.rotation, transform);
+        var spawnPrefab = zombieVariations != null && zombieVariations.Length > 0
+            ? zombieVariations[Random.Range(0, zombieVariations.Length)]
+            : zombiePrefab;
+        var zombie = Instantiate(spawnPrefab, hit.position, marker.rotation, transform);
         zombie.name = "Zombie_" + (activeZombies.Count + 1).ToString("00");
         var navAgent = zombie.GetComponent<NavMeshAgent>();
         if (navAgent == null || !navAgent.isOnNavMesh)

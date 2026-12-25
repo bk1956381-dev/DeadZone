@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Unity.Scripting.LifecycleManagement;
 
 /// <summary>Small scene-persistent audio hub. Clips can be assigned in the Inspector.</summary>
@@ -9,18 +10,22 @@ public partial class AudioManager : MonoBehaviour
     public static AudioManager Instance { get; private set; }
 
     [Header("Optional clips")]
-    [SerializeField] private AudioClip menuMusic;
-    [SerializeField] private AudioClip gameplayMusic;
-    [SerializeField] private AudioClip townAmbience;
-    [SerializeField] private AudioClip uiClick;
-    [SerializeField] private AudioClip zombieGroan;
-    [SerializeField] private AudioClip zombieAttack;
-    [SerializeField] private AudioClip playerDamage;
-    [SerializeField] private AudioClip healing;
-    [SerializeField] private AudioClip supply;
-    [SerializeField] private AudioClip gateUnlocked;
-    [SerializeField] private AudioClip victory;
-    [SerializeField] private AudioClip defeat;
+    [SerializeField] private AudioClip menuMusic = null;
+    [SerializeField] private AudioClip gameplayMusic = null;
+    [SerializeField] private AudioClip townAmbience = null;
+    [SerializeField] private AudioClip uiClick = null;
+    [SerializeField] private AudioClip zombieGroan = null;
+    [SerializeField] private AudioClip zombieAttack = null;
+    [SerializeField] private AudioClip walkingFootstep = null;
+    [SerializeField] private AudioClip runningFootstep = null;
+    [SerializeField] private AudioClip jump = null;
+    [SerializeField] private AudioClip landing = null;
+    [SerializeField] private AudioClip playerDamage = null;
+    [SerializeField] private AudioClip healing = null;
+    [SerializeField] private AudioClip supply = null;
+    [SerializeField] private AudioClip gateUnlocked = null;
+    [SerializeField] private AudioClip victory = null;
+    [SerializeField] private AudioClip defeat = null;
 
     private AudioSource musicSource;
     private AudioSource ambienceSource;
@@ -63,6 +68,8 @@ public partial class AudioManager : MonoBehaviour
         var isTown = scene.name == "DeadzoneTown";
         SetLoop(musicSource, isTown ? gameplayMusic : menuMusic);
         SetLoop(ambienceSource, isTown ? townAmbience : null);
+        foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include))
+            button.onClick.AddListener(PlayUiClick);
     }
 
     private static void SetLoop(AudioSource source, AudioClip clip)
@@ -89,6 +96,9 @@ public partial class AudioManager : MonoBehaviour
     public void PlayUiClick() => PlayOneShot(uiClick);
     public void PlayZombieGroan(Vector3 position) => PlaySpatial(zombieGroan, position);
     public void PlayZombieAttack(Vector3 position) => PlaySpatial(zombieAttack, position);
+    public void PlayFootstep(bool sprinting) => PlayOneShot(sprinting ? runningFootstep : walkingFootstep);
+    public void PlayJump() => PlayOneShot(jump);
+    public void PlayLanding() => PlayOneShot(landing);
     public void PlayPlayerDamage() => PlayOneShot(playerDamage);
     public void PlayHealing() => PlayOneShot(healing);
     public void PlaySupply() => PlayOneShot(supply);

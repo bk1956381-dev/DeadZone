@@ -109,16 +109,25 @@ Phases 1-5 are approved and complete. Phase 6 is provisionally approved, with fi
 - Confirmed spawn-point cylinders are named `EditorMarker` and are renderer-only helpers. `Assets/Deadzone/Editor/DeadzonePhase7Setup.cs` now contains menu automation that disables those renderers while retaining marker transforms and navigation data.
 - The orange/brown shape under the player in the screenshot belongs to the temporary survivor torso/backpack model; no separate orange spawn platform was found in the player prefab source. Proper model replacement is pending.
 - Added Editor automation to increase Cinemachine orbit radius to 6.35 and inset the top HUD panels by 50 units. The automation is authored but has not been run in Unity, so resulting scene changes are not confirmed.
+- Per the user's latest direction, active white-dot removal work is paused. The white dots and their suspected NavMesh/Gizmos overlay cause remain unresolved. The new menu still contains independent marker, HUD and camera setup operations; executing it will not delete the baked NavMesh.
+
+### Rigged model and animation automation
+
+- Added `DeadzoneRiggedCharacterBuilder.cs`, which builds one skinned, bone-weighted survivor mesh and three zombie appearance variants, maps Humanoid Avatars, saves reusable bone rigs, creates Idle/Walk/Run/Jump/Land/Death clips, and creates player and zombie Animator Controllers. The survivor controller includes a Speed Blend Tree; the zombie controller follows AI Idle/Chase/Attack parameters. Root motion is disabled and current zombie movement/statistics remain owned by `ZombieController` and `NavMeshAgent`.
+- Updated the Phase 7 setup menu to replace the temporary model hierarchies in the existing player and zombie prefabs, assign the Animator components and supply the three variants to SpawnManager. This is authored automation only; Unity's menu timed out before execution, so no generated prefab or scene result is claimed yet.
+- Added automation to create ten lightweight shared-material streetlights along existing road edges. They use no colliders or real-time point lights, preserving broad walking lanes and avoiding changes to NavMesh geometry. The automation has not run, so the props are not yet present in the scene.
+- Both `Assembly-CSharp.csproj` and `Assembly-CSharp-Editor.csproj` built successfully with Unity 6000.7.0f1's bundled .NET SDK: 0 errors and 0 warnings. This validates C# compilation, but not Unity asset generation or Play Mode behavior.
 
 ### Audio plumbing
 
 - Added `AudioManager.cs` with persistent singleton behavior, music/ambience/effects AudioSources, scene-based menu/gameplay clip selection, spatial zombie cue methods and playback methods for gameplay events.
-- Connected saved Music and SFX slider values to AudioManager volume controls. Connected player damage/healing, supply collection, zombie attack/chase, gate unlock and mission result events to playback calls.
+- Connected saved Music and SFX slider values to AudioManager volume controls. Connected UI clicks, player damage/healing, walking/running steps, jump/landing, supply collection, zombie attack/chase, gate unlock and mission result events to playback calls.
 - Audio clips remain unassigned. One Sound-generated 60-second ambient music draft completed, but this session has no local transfer tool for its WAV. It has not been imported; audible playback is not verified.
 
 ### Asset gate and remaining work
 
-- No rigged survivor, zombie, animation, town-detail or audio file has been imported. Current character models remain temporary geometry and the project has no Animator Controller or Blend Tree. These do not meet the final character requirements.
+- No third-party survivor, zombie, animation, town-detail or audio file has been imported. The current saved prefabs still use the old temporary geometry because the new rig/Animator builder has not yet run. Original generated characters are intended to replace them; their appearance, weighting and clips remain unverified.
 - `ASSET_CREDITS.md` records recommended Quaternius CC0 sources and exact import folders. The Zombie Apocalypse Kit and Downtown City MegaKit downloads remain pending. After downloading and extracting the FBX formats, inspect included model/clip names and preserve each license text before automating model-specific rig and prefab references.
-- No Phase 7 runtime test is recorded as passed. New script compilation and current Console status still need verification after Unity imports the scripts. Clean Play Mode screenshots, animation, audio, resolution previews, mobile controls and gameplay regression checks also remain pending.
+- Unity's bundled .NET SDK successfully built both `Assembly-CSharp.csproj` and `Assembly-CSharp-Editor.csproj` after the Phase 7 edits: 0 errors and 0 warnings. The Unity Editor menu timed out during UI automation, so a fresh Editor Console check and execution of the visual setup menu are not verified.
+- No Phase 7 runtime test is recorded as passed. Clean Play Mode screenshots, animation, audio, resolution previews, mobile controls and gameplay regression checks remain pending.
 - No Phase 9 features were added. The two unresolved Phase 6 timer tests remain deferred to Phase 8 and are not marked passed.

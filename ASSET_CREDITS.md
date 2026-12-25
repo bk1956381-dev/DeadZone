@@ -4,6 +4,11 @@
 
 No third-party character, animation, vehicle, building or audio asset has been imported during Phase 7 so far. Existing town meshes and materials are project-generated Unity assets.
 
+## Original project generated art (automation authored; Editor run pending)
+
+- `Assets/Deadzone/Editor/DeadzoneRiggedCharacterBuilder.cs` creates original bone-weighted low-poly character meshes, a parent bone rig and Humanoid Avatar mappings, Animator Controllers and animation clips. No third-party art is used for these generated assets.
+- Status: the builder compiles but has not been executed inside the Unity Editor. The generated mesh, material and animation assets do not exist yet.
+
 ## Selected free character and animation source (download pending)
 
 - **Quaternius, Zombie Apocalypse Kit** — https://quaternius.com/packs/zombieapocalypsekit.html
