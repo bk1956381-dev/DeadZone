@@ -31,8 +31,18 @@ public partial class SettingsManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ApplyCameraSensitivity();
 
-    public void SetMusicVolume(float value) { MusicVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MusicKey, MusicVolume); }
-    public void SetSfxVolume(float value) { SfxVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(SfxKey, SfxVolume); }
+    public void SetMusicVolume(float value)
+    {
+        MusicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MusicKey, MusicVolume);
+        AudioManager.Instance?.SetMusicVolume(MusicVolume);
+    }
+    public void SetSfxVolume(float value)
+    {
+        SfxVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(SfxKey, SfxVolume);
+        AudioManager.Instance?.SetSfxVolume(SfxVolume);
+    }
     public void SetCameraSensitivity(float value)
     {
         CameraSensitivity = Mathf.Clamp(value, 0.04f, 0.3f);
@@ -53,6 +63,8 @@ public partial class SettingsManager : MonoBehaviour
         MusicVolume = PlayerPrefs.GetFloat(MusicKey, 0.7f);
         SfxVolume = PlayerPrefs.GetFloat(SfxKey, 0.8f);
         CameraSensitivity = PlayerPrefs.GetFloat(SensitivityKey, 0.12f);
+        AudioManager.Instance?.SetMusicVolume(MusicVolume);
+        AudioManager.Instance?.SetSfxVolume(SfxVolume);
         ApplyCameraSensitivity();
     }
 

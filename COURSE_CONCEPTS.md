@@ -26,4 +26,11 @@ The project already includes `com.unity.inputsystem`. The project is configured 
 
 ## Phase 6 UI and flow
 
-Phase 6 uses Unity Canvas, CanvasScaler, RectTransform anchors and safe-area layout for landscape HUD and menus. Buttons and sliders use Unity UI events; settings are stored locally with PlayerPrefs and applied through a small settings manager. SceneManager handles menu, gameplay and replay transitions. The pause menu freezes gameplay with `Time.timeScale` and restores it on resume or scene changes. GameManager events update mission and result UI. Music and SFX preference sliders are stored, but audio playback is not connected yet. Lectures 7-12 were not supplied, so no course content for them is assumed.
+Phase 6 uses Unity Canvas, CanvasScaler, RectTransform anchors and safe-area layout for landscape HUD and menus. Buttons and sliders use Unity UI events; settings are stored locally with PlayerPrefs and applied through a small settings manager. SceneManager handles menu, gameplay and replay transitions. The pause menu freezes gameplay with `Time.timeScale` and restores it on resume or scene changes. GameManager events update mission and result UI. Music and SFX sliders are stored and now route volume values to the Phase 7 AudioManager; imported audio clips are still pending. Lectures 7-12 were not supplied, so no course content for them is assumed.
+
+## Phase 7 audio and asset concepts (implementation in progress)
+
+- `AudioManager` is a beginner-friendly singleton pattern using `DontDestroyOnLoad` and scene-loaded events to select optional menu or gameplay clips. It owns separate AudioSources for music, town ambience and effects. Clip references remain empty until licensed audio is imported, so audio playback is not yet verified.
+- Existing Music and SFX sliders persist their values with PlayerPrefs and now call AudioManager volume methods. Current health, supply, zombie, gate and result events call audio hooks; these remain silent when no clip is assigned.
+- Existing reusable Prefabs and shared Materials remain the basis for town, player and zombie objects. The requested Humanoid Avatar, Animator Controller, Blend Tree and imported animation parameters have not been created because no rigged character or animation assets are present yet.
+- The existing NavMeshSurface/NavMeshAgent, SceneManager scene transitions, PlayerPrefs persistence and gameplay events remain the course concepts used by the project. Lectures 7-12 were not supplied; no lecture content is inferred from the new feature list.

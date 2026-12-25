@@ -22,6 +22,7 @@ public class SupplyCollectible : MonoBehaviour
         var manager = GameManager.Instance;
         if (manager == null || !manager.CollectSupply(pointsAwarded)) return;
         collected = true;
+        AudioManager.Instance?.PlaySupply();
         Debug.Log("SUPPLY_COLLECTED name=" + name + " total=" + manager.SuppliesCollected + "/" + manager.RequiredSupplies);
         Destroy(gameObject);
     }

@@ -98,3 +98,27 @@ Phases 1-5 are approved and complete. Phase 6 is provisionally approved, with fi
 ## Git checkpoints
 
 - Phase 6 base checkpoint `dd12728` is in local Git history. The current Phase 6 implementation/test-runner update and regenerated screenshots are checkpointed separately as provisionally approved and **awaiting final validation in Phase 8**.
+
+## Phase 7 - Graphics, character models, animations, environment and audio
+
+**Status: in progress; not complete.** The detailed Phase 7 brief has been received. Phase 8 remains deferred and has not been started.
+
+### 7A inspection and foundation work
+
+- Reviewed the saved `Phase6_GameplayHUD.png`. Source searches found no runtime particle system, `OnDrawGizmos` or `Debug.Draw` code. The town contains a baked `NavMeshSurface`; the white flecks are consistent with Unity Editor NavMesh/Gizmos visualization in the Game view. This is a likely source, but its exact toggle has not yet been verified with a fresh Play Mode capture. The baked NavMesh remains intact.
+- Confirmed spawn-point cylinders are named `EditorMarker` and are renderer-only helpers. `Assets/Deadzone/Editor/DeadzonePhase7Setup.cs` now contains menu automation that disables those renderers while retaining marker transforms and navigation data.
+- The orange/brown shape under the player in the screenshot belongs to the temporary survivor torso/backpack model; no separate orange spawn platform was found in the player prefab source. Proper model replacement is pending.
+- Added Editor automation to increase Cinemachine orbit radius to 6.35 and inset the top HUD panels by 50 units. The automation is authored but has not been run in Unity, so resulting scene changes are not confirmed.
+
+### Audio plumbing
+
+- Added `AudioManager.cs` with persistent singleton behavior, music/ambience/effects AudioSources, scene-based menu/gameplay clip selection, spatial zombie cue methods and playback methods for gameplay events.
+- Connected saved Music and SFX slider values to AudioManager volume controls. Connected player damage/healing, supply collection, zombie attack/chase, gate unlock and mission result events to playback calls.
+- Audio clips remain unassigned. One Sound-generated 60-second ambient music draft completed, but this session has no local transfer tool for its WAV. It has not been imported; audible playback is not verified.
+
+### Asset gate and remaining work
+
+- No rigged survivor, zombie, animation, town-detail or audio file has been imported. Current character models remain temporary geometry and the project has no Animator Controller or Blend Tree. These do not meet the final character requirements.
+- `ASSET_CREDITS.md` records recommended Quaternius CC0 sources and exact import folders. The Zombie Apocalypse Kit and Downtown City MegaKit downloads remain pending. After downloading and extracting the FBX formats, inspect included model/clip names and preserve each license text before automating model-specific rig and prefab references.
+- No Phase 7 runtime test is recorded as passed. New script compilation and current Console status still need verification after Unity imports the scripts. Clean Play Mode screenshots, animation, audio, resolution previews, mobile controls and gameplay regression checks also remain pending.
+- No Phase 9 features were added. The two unresolved Phase 6 timer tests remain deferred to Phase 8 and are not marked passed.

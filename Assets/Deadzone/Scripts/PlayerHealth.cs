@@ -23,6 +23,7 @@ public class PlayerHealth : MonoBehaviour, IDamageReceiver
     {
         if (amount <= 0 || IsDead) return;
         currentHealth = Mathf.Clamp(currentHealth - amount, 0, maximumHealth);
+        AudioManager.Instance?.PlayPlayerDamage();
         HealthChanged?.Invoke(currentHealth, maximumHealth);
         Debug.Log("PLAYER_HEALTH_DAMAGE amount=" + amount + " health=" + currentHealth + "/" + maximumHealth + " source=" + (source != null ? source.name : "Unknown"));
         if (IsDead) PlayerDied?.Invoke();
@@ -34,7 +35,7 @@ public class PlayerHealth : MonoBehaviour, IDamageReceiver
         var previousHealth = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maximumHealth);
         var restored = currentHealth - previousHealth;
-        if (restored > 0) HealthChanged?.Invoke(currentHealth, maximumHealth);
+        if (restored > 0) { HealthChanged?.Invoke(currentHealth, maximumHealth); AudioManager.Instance?.PlayHealing(); }
         return restored;
     }
 

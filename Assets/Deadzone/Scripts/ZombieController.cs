@@ -98,6 +98,7 @@ public class ZombieController : MonoBehaviour
                 if (damageReceiver != null) damageReceiver.ReceiveDamage(attackDamage, gameObject);
                 else Debug.LogWarning(name + " reached attack range but the player has no IDamageReceiver.");
                 attackTimer = attackCooldown;
+                AudioManager.Instance?.PlayZombieAttack(transform.position);
             }
             return;
         }
@@ -139,5 +140,6 @@ public class ZombieController : MonoBehaviour
         if (State == nextState) return;
         State = nextState;
         if (nextState == ZombieState.Attacking) attackTimer = 0f;
+        else if (nextState == ZombieState.Chasing) AudioManager.Instance?.PlayZombieGroan(transform.position);
     }
 }

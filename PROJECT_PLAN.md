@@ -10,7 +10,7 @@ Build one complete, offline, single-player third-person zombie survival level fo
 - Keep gameplay systems modular, Inspector-configurable and easy to explain.
 - Prefer lecture techniques summarized in `COURSE_CONCEPTS.md`.
 - Use lightweight geometry, limited zombies, simple colliders and modest lighting.
-- Preserve all approved phase work. Phases 1-5 are approved and complete. Phase 6 is provisionally approved, with final validation deferred to Phase 8. Phase 7 is authorized to proceed only after the user's detailed instructions arrive.
+- Preserve all approved phase work. Phases 1-5 are approved and complete. Phase 6 is provisionally approved, with final validation deferred to Phase 8. The detailed Phase 7 instructions have arrived and Phase 7 is in progress. Do not start Phase 8 or Phase 9 without user approval.
 
 ## Ten-phase roadmap
 
@@ -64,3 +64,9 @@ Provisionally approved. The main menu, touch-friendly gameplay HUD, pause/settin
 - Preview and correct UI clipping, overlap and safe-area/touch-control placement at 1920x1080, 1280x720, 2400x1080 and 2340x1080.
 - Capture refreshed main menu, gameplay HUD, pause, settings, How To Play, victory and defeat screenshots with unnecessary Editor gizmos disabled.
 - Test Android touch/multi-touch and device performance; profile and optimize as needed. No Android-device or performance result is claimed yet.
+
+## Phase 7 status
+
+In progress. The initial code foundation adds persistent AudioManager routing and an Editor menu automation for hiding renderer-only spawn markers, increasing camera distance and adding HUD top margins. These Editor changes have not yet been run or visually verified. Audio clip files are still unassigned.
+
+The required rigged survivor/zombie FBX assets and animation clips are not in the project. `ASSET_CREDITS.md` identifies the Quaternius Zombie Apocalypse Kit and Downtown City MegaKit as CC0 candidates and records exact import paths. Download, archive inspection, rig/Animator setup, final asset attribution verification, music transfer, actual Play Mode evidence, and full regression testing are still required before Phase 7 can be called complete. The Phase 6 timer failures and its other deferred validation remain in Phase 8.

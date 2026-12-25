@@ -98,7 +98,11 @@ public partial class GameManager : MonoBehaviour
         suppliesCollected++;
         score += Mathf.Max(0, points);
         MissionChanged?.Invoke(suppliesCollected, requiredSupplies, score);
-        if (suppliesCollected >= requiredSupplies && escapeGate != null) escapeGate.SetLocked(false);
+        if (suppliesCollected >= requiredSupplies && escapeGate != null)
+        {
+            escapeGate.SetLocked(false);
+            AudioManager.Instance?.PlayGateUnlocked();
+        }
         if (suppliesCollected == requiredSupplies) MissionNotice?.Invoke("ALL SUPPLIES SECURED — REACH THE GATE");
         else MissionNotice?.Invoke("SUPPLY SECURED  " + suppliesCollected + " / " + requiredSupplies);
         if (gameplayHUD != null) gameplayHUD.Refresh();
@@ -146,6 +150,8 @@ public partial class GameManager : MonoBehaviour
         if (result == GameState.Defeat) defeatReason = string.IsNullOrEmpty(reason) ? "You were eliminated." : reason;
         Time.timeScale = 1f;
         gameState = result;
+        if (result == GameState.Victory) AudioManager.Instance?.PlayVictory();
+        else AudioManager.Instance?.PlayDefeat();
         if (playerController != null) playerController.enabled = false;
         if (playerInput != null) playerInput.enabled = false;
         if (spawnManager != null) spawnManager.SetSpawningEnabled(false);
