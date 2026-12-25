@@ -53,6 +53,7 @@
 - Local Git repository on `main` with a Unity-appropriate `.gitignore`.
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
 - Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint: `1a5d5ed` (`Complete Phase 3 player controller and mobile controls`), including player, camera, HUD and documentation.
+- Phase 4 source checkpoint: `eb0e5f4` (`Add Phase 4 zombie AI and spawn systems`). Editor-generated prefab/scene assets and test results are not included because Unity automation did not run.
 
 ## Phase 4 - Zombie AI, spawning and attack system
 
