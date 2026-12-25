@@ -21,8 +21,14 @@ No third-party character, animation, town-detail or audio asset is imported yet.
 
 ## Generated audio
 
-- A 60-second instrumental ambient music draft was generated with OpenAI Sound for this project.
-- Status: this workspace does not expose a local-file transfer tool for its WAV. It has not been imported or assigned to an AudioSource. No audible playback is claimed. AudioManager's gameplay hooks remain silent until local clips are imported and assigned.
+- OpenAI Sound generated a 20-second original abandoned-town ambience clip for the project.
+- Status: the generated file could not be transferred into the project because the local environment could not resolve the signed download host. No audio clip is imported or assigned yet. AudioManager has playback hooks and saved-volume controls, but playback is not verified until clips are imported.
+
+## Current Quaternius download steps
+
+- Zombie Apocalypse Kit: open the [official Quaternius pack page](https://quaternius.com/packs/zombieapocalypsekit.html), choose **Download**, then download and extract the free FBX pack. Keep its included license file.
+- Downtown City MegaKit: open the [official Quaternius pack page](https://quaternius.com/packs/downtowncitymegakit.html), choose **Download**, then use the free **Standard** download; the Source archive is optional and much larger. The official pack page identifies CC0 and says a portion is free.
+- In Unity, create `Assets/Deadzone/Art/ThirdParty/Quaternius/ZombieApocalypseKit/` and `Assets/Deadzone/Art/ThirdParty/Quaternius/DowntownCityMegaKit/`, then copy the extracted FBX files, textures and license text into the matching folder. Keep imported originals separate from the project's reusable Player/Zombie prefabs.
 
 ## License notes
 

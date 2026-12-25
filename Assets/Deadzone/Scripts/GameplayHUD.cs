@@ -106,7 +106,7 @@ public class GameplayHUD : MonoBehaviour
         }
         if (objectiveText != null)
             objectiveText.text = gameManager.SuppliesCollected < gameManager.RequiredSupplies
-                ? "Collect " + gameManager.RequiredSupplies + " supply crates and reach the evacuation gate before time runs out."
+                ? "Collect " + gameManager.RequiredSupplies + " supplies, survive the zombies, and reach the evacuation gate before time runs out."
                 : "Evacuation gate unlocked! Reach the exit.";
         UpdateDirectionGuidance();
         OnStateChanged(gameManager.State);

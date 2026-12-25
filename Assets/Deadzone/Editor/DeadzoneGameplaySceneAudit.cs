@@ -369,7 +369,7 @@ public static class DeadzoneGameplaySceneAudit
         AssetDatabase.Refresh();
         Debug.Log("PHASE7_GAMEPLAY_REPAIR_OK scene=" + scene.path +
             " player=" + player.name + " playerHealth=" + (playerHealth != null) +
-            " spawnManager=" + spawnManager.name + " initial=3 max=" + spawnManager.MaximumActiveZombies +
+            " spawnManager=" + spawnManager.name + " initial=" + spawnManager.InitialZombieCount + " max=" + spawnManager.MaximumActiveZombies +
             " zombiePrefab=" + (spawnManager.ZombiePrefab != null ? spawnManager.ZombiePrefab.name : "MISSING") +
             " variants=" + variants.Length + " spawnPoints=" + spawnPoints.Length + " closeSpawnPoints=" + closeSpawnCount +
             " navValidSpawnPoints=" + validSpawnMarkers + " navTriangles=" + triangles +

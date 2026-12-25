@@ -9,9 +9,9 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] private GameObject[] zombieVariations;
     [SerializeField] private Transform player;
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private int initialZombieCount = 3;
-    [SerializeField] private int maximumActiveZombies = 6;
-    [SerializeField] private float spawnInterval = 8f;
+    [SerializeField] private int initialZombieCount = 5;
+    [SerializeField] private int maximumActiveZombies = 10;
+    [SerializeField] private float spawnInterval = 24f;
     [SerializeField] private float minimumPlayerDistance = 8.5f;
     [SerializeField] private float minimumZombieSpacing = 5.5f;
     [SerializeField] private float navMeshSampleRadius = 3f;
@@ -32,6 +32,7 @@ public class SpawnManager : MonoBehaviour
     public int InitialZombieCount => initialZombieCount;
     public float MinimumPlayerDistance => minimumPlayerDistance;
     public GameObject ZombiePrefab => zombiePrefab;
+    public GameObject[] ZombieVariations => zombieVariations;
     public Transform[] SpawnPoints => spawnPoints;
     public IReadOnlyList<GameObject> ActiveZombies => activeZombies;
 
@@ -70,10 +71,10 @@ public class SpawnManager : MonoBehaviour
         SetZombieVariations(variations);
         player = target;
         spawnPoints = points;
-        initialZombieCount = 3;
-        maximumActiveZombies = 6;
+        initialZombieCount = 5;
+        maximumActiveZombies = 10;
         minimumPlayerDistance = 8.5f;
-        spawnInterval = Mathf.Max(5f, spawnInterval);
+        spawnInterval = 24f;
     }
 
     public void SetSpawningEnabled(bool enabled) => spawningEnabled = enabled;
@@ -110,7 +111,7 @@ public class SpawnManager : MonoBehaviour
         }
         if (spawnPoints == null || spawnPoints.Length == 0) FindSpawnPoints();
         SpawnInitialGroup();
-        spawnTimer = spawnInterval;
+        spawnTimer = CurrentSpawnInterval();
     }
 
     private void Update()
@@ -121,7 +122,7 @@ public class SpawnManager : MonoBehaviour
         if (spawnTimer <= 0f)
         {
             TrySpawnRandomPoint();
-            spawnTimer = spawnInterval;
+            spawnTimer = CurrentSpawnInterval();
         }
     }
 
@@ -154,6 +155,8 @@ public class SpawnManager : MonoBehaviour
         if (IsTooCloseToZombie(position)) return false;
         if (!NavMesh.SamplePosition(position, out var hit, navMeshSampleRadius, NavMesh.AllAreas)) return false;
         if (Vector3.Distance(hit.position, player.position) < minimumPlayerDistance) return false;
+        var path = new NavMeshPath();
+        if (!NavMesh.CalculatePath(player.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return false;
 
         var spawnPrefab = zombieVariations != null && zombieVariations.Length > 0
             ? zombieVariations[Random.Range(0, zombieVariations.Length)]
@@ -181,6 +184,16 @@ public class SpawnManager : MonoBehaviour
         activeZombies.Add(zombie);
         Debug.Log("PHASE4_ZOMBIE_SPAWNED name=" + zombie.name + " point=" + sourceName + " distance=" + Vector3.Distance(hit.position, player.position).ToString("F1") + " active=" + activeZombies.Count);
         return true;
+    }
+
+    private float CurrentSpawnInterval()
+    {
+        var progress = 0f;
+        var manager = GameManager.Instance;
+        if (manager != null && manager.MissionDuration > 0f && manager.RemainingTime > 0f)
+            progress = Mathf.Clamp01(1f - manager.RemainingTime / manager.MissionDuration);
+        // The first reinforcement is slower; pressure rises gradually as the countdown advances.
+        return Mathf.Lerp(spawnInterval, Mathf.Max(14f, spawnInterval * .68f), progress);
     }
 
     private int SpawnNearPlayer(int requested)

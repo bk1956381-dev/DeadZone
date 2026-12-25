@@ -78,8 +78,8 @@ public static class DeadzonePhase4PlayModeCheck
 
         if (phase == 0 && Elapsed() >= 0.6)
         {
-            Check(manager.ActiveCount == 3, "initialSpawn", "active=" + manager.ActiveCount + " expected=3");
-            Check(manager.MaximumActiveZombies == 6 && manager.SpawnInterval > 0f, "spawnSettings", "maximum=" + manager.MaximumActiveZombies + " interval=" + manager.SpawnInterval.ToString("F1"));
+            Check(manager.ActiveCount == 5, "initialSpawn", "active=" + manager.ActiveCount + " expected=5");
+            Check(manager.MaximumActiveZombies == 10 && manager.SpawnInterval > 0f, "spawnSettings", "maximum=" + manager.MaximumActiveZombies + " interval=" + manager.SpawnInterval.ToString("F1"));
             var allIdle = true;
             var allOnNavMesh = true;
             foreach (var zombieObject in manager.ActiveZombies)
@@ -140,7 +140,7 @@ public static class DeadzonePhase4PlayModeCheck
             manager.SpawnInitialGroupForEditorTest();
             manager.SpawnInitialGroupForEditorTest();
             manager.SpawnInitialGroupForEditorTest();
-            Check(manager.ActiveCount == 6, "maximumSpawnCount", "active=" + manager.ActiveCount + " maximum=" + manager.MaximumActiveZombies);
+            Check(manager.ActiveCount == 10, "maximumSpawnCount", "active=" + manager.ActiveCount + " maximum=" + manager.MaximumActiveZombies);
             var countAtCap = manager.ActiveCount;
             manager.SpawnInitialGroupForEditorTest();
             Check(manager.ActiveCount == countAtCap && manager.ActiveCount <= manager.MaximumActiveZombies, "spawnCapHolds", "before=" + countAtCap + " after=" + manager.ActiveCount);
