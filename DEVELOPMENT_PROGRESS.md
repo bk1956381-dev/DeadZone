@@ -39,7 +39,7 @@
 
 - Local Git repository on `main` with a Unity-appropriate `.gitignore`.
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
-- A Phase 2 checkpoint is being created for the scene, generator, materials, prefabs and these updated records.
+- Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`), including the scene, generator, materials, prefabs, build scene entry and updated records.
 
 ## Phase boundary
 
