@@ -156,9 +156,10 @@ public static class DeadzonePhase4PlayModeCheck
         var directions = new[] { player.transform.forward, player.transform.right, -player.transform.forward, -player.transform.right };
         foreach (var direction in directions)
         {
-            direction.y = 0f;
-            if (direction.sqrMagnitude < 0.01f) continue;
-            var desired = player.transform.position + direction.normalized * distance;
+            var flatDirection = direction;
+            flatDirection.y = 0f;
+            if (flatDirection.sqrMagnitude < 0.01f) continue;
+            var desired = player.transform.position + flatDirection.normalized * distance;
             if (!NavMesh.SamplePosition(desired, out var hit, 2f, NavMesh.AllAreas)) continue;
             var actualDistance = Vector3.Distance(hit.position, player.transform.position);
             if (distance > 2f && (actualDistance < 5f || actualDistance > 12f)) continue;

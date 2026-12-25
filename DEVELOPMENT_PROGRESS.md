@@ -53,16 +53,19 @@
 - Local Git repository on `main` with a Unity-appropriate `.gitignore`.
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
 - Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint: `1a5d5ed` (`Complete Phase 3 player controller and mobile controls`), including player, camera, HUD and documentation.
-- Phase 4 source checkpoint: `eb0e5f4` (`Add Phase 4 zombie AI and spawn systems`). Editor-generated prefab/scene assets and test results are not included because Unity automation did not run.
+- Phase 4 source checkpoint: `eb0e5f4` (`Add Phase 4 zombie AI and spawn systems`). The compile fix, Unity-generated prefab and scene assets, screenshot, and validation results are recorded in the follow-up checkpoint.
 
 ## Phase 4 - Zombie AI, spawning and attack system
 
-**Status: implementation source prepared; not verified complete.** Added beginner-oriented runtime code for idle/detect/chase/attack behavior, throttled NavMesh destination updates, configurable damage and cooldown, a debug damage callback, capped random spawn attempts at the six existing markers, NavMesh sampling, player-distance checks and spawn spacing. The temporary visual is designed as a separate replaceable model with shared materials and procedural limb motion. Editor automation source is present to build the prefab and wire the scene, then check spawning, idle state, chase path, town NavMesh path, attack callback/cooldown and the six-zombie cap in Play Mode. It also requests a player-and-zombies screenshot.
+**Status: implementation and Unity Editor validation complete; awaiting user review before Phase 5.** Added a reusable stylized Zombie prefab with a separate replaceable model hierarchy, shared materials, CapsuleCollider, NavMeshAgent, Zombie tag/layer, configurable idle/chase/attack AI, throttled path refresh, debug damage callback, capped random spawning and procedural animation support. `DeadzoneTown` now contains the configured SpawnManager and uses the six existing spawn markers.
 
-- The Unity window accessibility tree identified the Editor, but its screenshot showed the Codex window; a subsequent menu interaction was blocked by the desktop bridge reporting user input. A file-triggered setup/test request was written under ignored `Library`, but remained unconsumed during this work. This means the scripts were not proven imported, there is no verified Phase 4 compilation result, and no Play Mode check or screenshot can be claimed.
-- No errors were found by inspecting the current source, but that is not a substitute for Unity compilation. Remaining required validation: let Unity import and run `DeadZone > Phase 4 > Build Zombie AI and Spawning`, then enter Play Mode and run `DeadZone > Phase 4 > Run Zombie AI Play Mode Checks`; inspect the generated screenshot and fix any reported failures.
-- Physical Android multi-touch and device performance testing remain pending. Shooting, reloading, melee, patrol and enemy health are still out of scope for Phase 4.
+- Fixed CS1654 in `DeadzonePhase4PlayModeCheck.cs` by copying each foreach direction into mutable `flatDirection` before flattening and using it in magnitude and destination calculations.
+- Unity recompiled the changed source. The current Console showed **0 errors and 0 warnings**. Older errors remain in the historical `Logs/Editor.log`, but none remain in the current Console.
+- Setup menu `DeadZone > Phase 4 > Build Zombie AI and Spawning` ran successfully and logged `PHASE4_SETUP_OK prefab=Zombie.prefab spawnPoints=6 initial=3 maximum=6 playerDamageReceiver=debug`.
+- Play Mode menu `DeadZone > Phase 4 > Run Zombie AI Play Mode Checks` completed with `PHASE4_PLAYMODE_OK allChecks=True`. All 15 checks passed: initial count 3, spawn settings, idle outside detection, valid NavMesh spawns, test positioning, detection/chase, destination path, complete town path around obstacles, attack positioning/range, damage callback, cooldown wait, repeat attack after cooldown, six-zombie cap and cap hold.
+- Captured and inspected `Assets/Deadzone/Screenshots/Phase4_Player_Zombies.png`; it shows the player and a nearby zombie in the town. NavMesh debug speckles are visible in the capture.
+- Physical Android multi-touch and device performance testing remain pending. Shooting, reloading, melee, patrol and enemy health remain out of scope for Phase 4.
 
 ## Phase boundary
 
-Phase 3 is approved and complete. The eight manual Editor tests passed as user-confirmed above. Physical Android multi-touch and device performance remain pending. Phase 4 source is prepared but awaits Unity Editor compilation and Play Mode validation. Do not start Phase 5 before that validation and user approval.
+Phase 3 is approved and complete. Phase 4 setup and its 15 automated Play Mode checks passed in Unity Editor. Physical Android multi-touch and device performance remain pending. Stop here and wait for user approval before Phase 5.
