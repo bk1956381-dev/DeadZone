@@ -1,11 +1,13 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 public enum GameState { Playing, Paused, Victory, Defeat }
 
 /// <summary>Owns the small set of mission values and transitions between play, pause and endings.</summary>
-public class GameManager : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
@@ -24,6 +26,7 @@ public class GameManager : MonoBehaviour
     private float remainingTime;
     private int suppliesCollected;
     private int score;
+    private string defeatReason = "You were eliminated.";
 
     public GameState State => gameState;
     public int Score => score;
@@ -31,8 +34,12 @@ public class GameManager : MonoBehaviour
     public int RequiredSupplies => requiredSupplies;
     public float RemainingTime => remainingTime;
     public float MissionDuration => missionDuration;
+    public string DefeatReason => defeatReason;
     public event Action<GameState> StateChanged;
     public event Action<int, int, int> MissionChanged;
+    public event Action<string> MissionNotice;
+
+    public void NotifyMedicalRecovery(int amount) => MissionNotice?.Invoke("MEDICAL KIT  +" + amount + " HEALTH");
 
     public void Configure(PlayerHealth health, PlayerController controller, PlayerInput input, SpawnManager spawner, EscapeGate gate, GameplayHUD hud)
     {
@@ -58,6 +65,7 @@ public class GameManager : MonoBehaviour
         if (spawnManager == null) spawnManager = FindAnyObjectByType<SpawnManager>();
         if (escapeGate == null) escapeGate = FindAnyObjectByType<EscapeGate>();
         if (gameplayHUD == null) gameplayHUD = FindAnyObjectByType<GameplayHUD>();
+        if (playerHealth != null) playerHealth.PlayerDied += HandlePlayerDied;
     }
 
     private void Start()
@@ -65,7 +73,6 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         remainingTime = missionDuration;
         gameState = GameState.Playing;
-        if (playerHealth != null) playerHealth.PlayerDied += HandlePlayerDied;
         if (escapeGate != null) escapeGate.SetLocked(true);
         MissionChanged?.Invoke(suppliesCollected, requiredSupplies, score);
         StateChanged?.Invoke(gameState);
@@ -82,7 +89,7 @@ public class GameManager : MonoBehaviour
         if (gameState != GameState.Playing) return;
         remainingTime = Mathf.Max(0f, remainingTime - Time.deltaTime);
         if (gameplayHUD != null) gameplayHUD.Refresh();
-        if (remainingTime <= 0f) EndGame(GameState.Defeat);
+        if (remainingTime <= 0f) EndGame(GameState.Defeat, "Time ran out.");
     }
 
     public bool CollectSupply(int points)
@@ -92,6 +99,8 @@ public class GameManager : MonoBehaviour
         score += Mathf.Max(0, points);
         MissionChanged?.Invoke(suppliesCollected, requiredSupplies, score);
         if (suppliesCollected >= requiredSupplies && escapeGate != null) escapeGate.SetLocked(false);
+        if (suppliesCollected == requiredSupplies) MissionNotice?.Invoke("ALL SUPPLIES SECURED — REACH THE GATE");
+        else MissionNotice?.Invoke("SUPPLY SECURED  " + suppliesCollected + " / " + requiredSupplies);
         if (gameplayHUD != null) gameplayHUD.Refresh();
         return true;
     }
@@ -127,13 +136,14 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(scene.name);
     }
 
-    private void HandlePlayerDied() => EndGame(GameState.Defeat);
+    private void HandlePlayerDied() => EndGame(GameState.Defeat, "You were eliminated.");
 
-    private void EndGame(GameState result)
+    private void EndGame(GameState result, string reason = "")
     {
         if (gameState == GameState.Victory || gameState == GameState.Defeat) return;
         if (result != GameState.Victory && result != GameState.Defeat) return;
         if (result == GameState.Victory && suppliesCollected < requiredSupplies) return;
+        if (result == GameState.Defeat) defeatReason = string.IsNullOrEmpty(reason) ? "You were eliminated." : reason;
         Time.timeScale = 1f;
         gameState = result;
         if (playerController != null) playerController.enabled = false;
@@ -142,6 +152,8 @@ public class GameManager : MonoBehaviour
         var zombies = FindObjectsByType<ZombieController>();
         foreach (var zombie in zombies) zombie.SetCombatEnabled(false);
         StateChanged?.Invoke(gameState);
+        var resultScreen = FindAnyObjectByType<ResultsScreen>();
+        if (resultScreen != null) resultScreen.RefreshFromManager();
         if (gameplayHUD != null) gameplayHUD.Refresh();
         Debug.Log("MISSION_ENDED state=" + gameState + " score=" + score + " supplies=" + suppliesCollected);
     }
@@ -152,6 +164,7 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         suppliesCollected = 0;
         score = 0;
+        defeatReason = "You were eliminated.";
         remainingTime = missionDuration;
         gameState = GameState.Playing;
         if (playerHealth != null) playerHealth.SetHealthForEditorTest(playerHealth.MaximumHealth);

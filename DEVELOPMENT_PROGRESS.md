@@ -69,7 +69,7 @@
 
 ## Phase boundary
 
-Phase 4 is approved and complete. Phase 5 implementation and its automated Play Mode suite passed in Unity Editor. Physical Android multi-touch and device performance remain pending. Phase 6 has not started.
+Phases 1-5 are approved and complete. Phase 6 is implemented and awaiting review. Its automated run passed 19 checks, with one timer-expiry assertion still failing. Physical Android multi-touch and device performance remain pending.
 
 ## Phase 5 - Survival mechanics and missions
 
@@ -81,3 +81,19 @@ Phase 4 is approved and complete. Phase 5 implementation and its automated Play 
 - After recompilation, Unity Console showed **0 errors and 0 warnings**. The passing run logged 44 informational messages, including the final all-checks success.
 - Captures: `Assets/Deadzone/Screenshots/Phase5_Gameplay_HUD.png`, `Phase5_MedicalKit.png`, `Phase5_Supply_Crate.png` and `Phase5_Evacuation_Gate.png`.
 - Physical Android multi-touch and device performance remain untested. The generated visual assets and HUD are temporary; Phase 6 UI flow and Phase 7 art/animation/audio are still planned. No APK build was performed.
+
+## Phase 6 - Professional mobile UI and game flow
+
+**Status: implemented; awaiting user review.** Added a landscape main menu with Play, Settings, How To Play and Exit actions, a town-backed menu scene, a professional gameplay HUD, pause/settings/how-to overlays, and mission victory/defeat screens. The gameplay canvas uses a 1920 x 1080 reference resolution and existing safe-area layout with touch-friendly circular movement and action controls. Scene order is MainMenu, DeadzoneTown, then the preserved SampleScene.
+
+- `DeadZone > Phase 6 > Build Professional Mobile UI` completed successfully and logged `PHASE6_SETUP_OK mainMenu=first gameplay=DeadzoneTown professionalHUD=true pause=true settings=true howTo=true resultScreens=true circleControls=true`.
+- `DeadZone > Phase 6 > Run Mobile UI Play Mode Checks` ran in Unity Play Mode. The last completed run passed 19 checks and failed `settingsPersistAndCameraSensitivityApplies`, `playerMovementRegression` and `timerDefeatReason`. The timer assertion set the remaining timer to 0.20 seconds, but it remained at 0.20 and the manager stayed in Playing state. Phase 5's separate timer expiry check previously passed. Follow-up changes reapply camera sensitivity after a scene loads and use the same clear movement direction as the Phase 3 runner; these were not retested because Unity closed while opening the town scene.
+- The final test summary logged `PHASE6_PLAYMODE_FAIL checks=19 allChecks=False`. There were no C# compilation errors after the latest source edits; the one Console error was the timer assertion. The Editor was closed while opening the town scene for regression checks.
+- Captures generated under `Assets/Deadzone/Screenshots/`: `Phase6_Settings.png`, `Phase6_GameplayHUD.png`, `Phase6_Pause.png`, `Phase6_Victory.png` and `Phase6_Defeat.png`. The runner requests main menu and how-to captures too, but those two files were not present after the run.
+- Camera sensitivity, music volume and SFX volume are saved in PlayerPrefs. Music and sound effect playback is not connected yet and remains for Phase 7. Exit uses `Application.Quit`, which does not close the Unity Editor during an Editor test.
+- Phase 3, Phase 4 and Phase 5 regression suites were not rerun in this session. The previously recorded Phase 3 user-confirmed eight manual tests and Phase 4/5 automated passing results remain the available verification.
+- A 16:9 landscape Editor view was used. The alternate requested resolutions and real Android devices were not previewed or tested; no responsive-device or performance claim is made. Physical multi-touch remains pending.
+
+## Git checkpoints
+
+- Phase 6 implementation checkpoint is recorded in local Git history alongside the project and documentation changes.

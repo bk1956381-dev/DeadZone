@@ -18,9 +18,11 @@ public class MedicalKit : MonoBehaviour
         if (health == null || health.CurrentHealth >= health.MaximumHealth) return;
 
         // Heal returns the actual points restored, so a full-health pickup is never consumed.
-        if (health.Heal(healingAmount) <= 0) return;
+        var restored = health.Heal(healingAmount);
+        if (restored <= 0) return;
+        if (GameManager.Instance != null) GameManager.Instance.NotifyMedicalRecovery(restored);
         consumed = true;
-        Debug.Log("MEDICAL_KIT_COLLECTED restored=" + healingAmount + " remainingHealth=" + health.CurrentHealth);
+        Debug.Log("MEDICAL_KIT_COLLECTED restored=" + restored + " remainingHealth=" + health.CurrentHealth);
         Destroy(gameObject);
     }
 

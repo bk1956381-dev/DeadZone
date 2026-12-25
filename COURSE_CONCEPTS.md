@@ -23,3 +23,7 @@ The supplied summaries describe UI as mentioned but not built, and do not teach 
 ## Input compatibility note
 
 The project already includes `com.unity.inputsystem`. The project is configured to enable both input backends so lecture examples using `Input.GetAxis` remain available alongside touch/UI input. Keep input reading separate from movement logic.
+
+## Phase 6 UI and flow
+
+Phase 6 uses Unity Canvas, CanvasScaler, RectTransform anchors and safe-area layout for landscape HUD and menus. Buttons and sliders use Unity UI events; settings are stored locally with PlayerPrefs and applied through a small settings manager. SceneManager handles menu, gameplay and replay transitions. The pause menu freezes gameplay with `Time.timeScale` and restores it on resume or scene changes. GameManager events update mission and result UI. Music and SFX preference sliders are stored, but audio playback is not connected yet. Lectures 7-12 were not supplied, so no course content for them is assumed.
