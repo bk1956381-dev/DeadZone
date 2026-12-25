@@ -10,7 +10,7 @@ Build one complete, offline, single-player third-person zombie survival level fo
 - Keep gameplay systems modular, Inspector-configurable and easy to explain.
 - Prefer lecture techniques summarized in `COURSE_CONCEPTS.md`.
 - Use lightweight geometry, limited zombies, simple colliders and modest lighting.
-- Preserve completed Phase 1 and Phase 2 assets. Phase 3 is implemented; stop for review before Phase 4.
+- Preserve completed Phase 1 and Phase 2 assets. Phase 3 is approved and complete. Phase 4 is in progress; stop for review before Phase 5.
 
 ## Ten-phase roadmap
 
@@ -35,7 +35,7 @@ Complete. `Assets/Deadzone/Scenes/DeadzoneTown.unity` contains the generated 120
 
 ## Phase 3 result
 
-Implemented in `DeadzoneTown.unity`: a `Player` prefab with CharacterController, separate low-poly visual model, PlayerInput, camera follow target and procedural locomotion animation; camera-relative walk, sprint, jump and gravity; Cinemachine 3 orbital follow with collision deocclusion; and a landscape Canvas with safe-area handling, joystick, look region, sprint and jump controls. The scene was opened in Play Mode and the survivor and HUD rendered. Deterministic Play Mode checks were added for measured movement, jump, landing, camera follow, UI wiring and building collision, but could not be run to completion during this session because the Unity window lost reliable UI focus. Keyboard/touch response therefore still needs a fresh interactive run. No animation clips were present, so the prefab uses procedural limb motion and leaves Animator integration optional.
+Complete. The user confirmed all eight Unity Editor manual tests passed: directional walking, sprint, jump and landing, camera rotation, building collision, virtual joystick, mobile jump and mobile sprint. Physical Android multi-touch and device performance remain pending. No animation clips were present, so the player prefab uses procedural limb motion and leaves Animator integration optional.
 
 ## Current decisions
 
@@ -43,3 +43,7 @@ Implemented in `DeadzoneTown.unity`: a `Player` prefab with CharacterController,
 - Enable both legacy and new Input System APIs: course examples use `Input.GetAxis`, while mobile UI uses Unity pointer events.
 - Restrict orientation to landscape.
 - Keep the Android Mobile quality level lightweight: hard shadows, 25-unit shadow distance, one cascade, 2x MSAA, VSync off and 0.8 URP render scale. Device performance is not yet measured.
+
+## Phase 4 result
+
+In progress. Runtime source has been added for a configurable NavMesh zombie controller, a capped spawn manager, procedural animation, and a debug-only player damage receiver. Editor automation source can generate the stylized Zombie prefab, add the spawn manager to the town scene and run Play Mode checks. The connected Unity Editor could not be operated reliably in this session, so these scripts have not been confirmed as imported or executed; prefab/scene changes, test outcomes and the requested screenshot remain unverified. Do not proceed to Phase 5 until Editor validation and review are complete.
