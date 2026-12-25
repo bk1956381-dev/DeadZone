@@ -54,6 +54,7 @@
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
 - Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint: `1a5d5ed` (`Complete Phase 3 player controller and mobile controls`), including player, camera, HUD and documentation.
 - Phase 4 source checkpoint: `eb0e5f4` (`Add Phase 4 zombie AI and spawn systems`). The compile fix, Unity-generated prefab and scene assets, screenshot, and validation results are recorded in the follow-up checkpoint.
+- Phase 5 checkpoint: `d2180c4` (`Complete Phase 5 survival mission systems`), including mission scripts, generated pickups/materials, scene configuration, screenshots and progress notes.
 
 ## Phase 4 - Zombie AI, spawning and attack system
 
