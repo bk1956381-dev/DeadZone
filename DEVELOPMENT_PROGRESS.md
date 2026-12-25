@@ -17,30 +17,43 @@
 
 **Status: complete.** Built and opened `Assets/Deadzone/Scenes/DeadzoneTown.unity` in Unity Editor. The existing SampleScene remains in place and enabled.
 
-### Scene contents
-
 - Compact 120 m by 120 m blockout with intersecting main roads, two service roads, sidewalks, road markings, crosswalks, open walking lanes and multiple routes.
 - 12 building instances: residential, corner shop and warehouse forms made from four reusable prefabs.
 - Four abandoned vehicles, crates, barrels, barricades, trees, rubble, perimeter walls and a north evacuation gate.
-- Hierarchy groups for environment, lighting, navigation and gameplay points.
 - Named transforms: one player spawn, five supplies, three medical kits, six zombie spawns, one escape gate and three future ammo points.
-- Lightweight shared URP materials and static environment geometry. The NavMeshSurface collects physics colliders and was baked with AI Navigation.
-
-### Verification
-
-- Unity menu automation `DeadZone > Phase 2 > Generate Abandoned Town` completed. Latest `Logs/Editor.log` markers report `PHASE2_TOWN_GENERATED dimensions=120x120 buildings=12 supplies=5 medical=3 zombieSpawns=6 navmesh=857` and `PHASE2_NAV_BAKED triangles=857 gameplayMarkersReachable=16 surface=PhysicsColliders`.
-- All 16 player/supply/medical/zombie/escape marker locations passed `NavMesh.SamplePosition`; no unreachable-marker warning was recorded.
-- The generated town scene was opened in the Editor and rendered in the Game view. The Editor view displays navigation/gizmo overlays, so the Game view is a blockout preview rather than a clean marketing capture.
+- Unity Editor automation reported `PHASE2_NAV_BAKED triangles=857 gameplayMarkersReachable=16 surface=PhysicsColliders` and `PHASE2_TOWN_GENERATED dimensions=120x120 buildings=12 supplies=5 medical=3 zombieSpawns=6 navmesh=857`.
 - `DeadzoneTown.unity` is enabled in `ProjectSettings/EditorBuildSettings.asset` beside `SampleScene.unity`.
-- The initial implementation emitted obsolete camera-property and static-lifecycle analyzer warnings. Those were removed in source and a fresh generation completed. The historical Editor log still contains earlier compile diagnostics from previous iterations; there were no current Phase 2 errors during the final successful generation.
 - No APK or real-device frame-rate test was run. No external art assets were downloaded or purchased.
+
+## Phase 3 - Player controller, mobile controls, camera and basic animations
+
+**Status: implemented; interactive input checks still pending.** `DeadZone > Phase 3 > Build Player, Camera and Mobile Controls` created the player prefab, camera setup and HUD in the town scene. The Editor log records `PHASE3_SETUP_OK player=Player.prefab controller=CharacterController camera=Cinemachine3 touchControls=Joystick+Look+Sprint+Jump scene=DeadzoneTown`.
+
+### Assets and behavior
+
+- `Assets/Deadzone/Prefabs/Player/Player.prefab`: `Player` tag/layer, CharacterController, PlayerInput, PlayerController, camera follow target and a replaceable low-poly humanoid model.
+- Runtime scripts separate keyboard/touch input, movement, camera input, joystick, look area, sprint/jump buttons, safe-area layout and animation response.
+- Keyboard mapping: WASD/arrows, Left Shift, Space and right-mouse drag. Movement is camera-relative and uses `CharacterController.Move`, gravity, jump-height calculation, smoothed facing and town colliders.
+- Cinemachine 6.7 uses `CinemachineCamera`, `CinemachineOrbitalFollow`, `CinemachineRotationComposer` and `CinemachineDeoccluder`, checked against the installed package source.
+- Landscape HUD uses a 1920 x 1080 CanvasScaler reference, safe-area anchors, separate joystick and look pointer handlers, plus Sprint and Jump buttons.
+- No suitable animation clips are available in the project and no free external character asset was fetched. The temporary model has procedural idle/walk/run limb motion; `PlayerAnimation` can forward Speed and Grounded to a later Animator.
+- The ScenePreviewCamera is disabled in active gameplay. Android Mobile quality and 2x MSAA remain configured; no device performance claim is made.
+
+### Verification and limitations
+
+- Unity Editor setup automation completed; the player, camera and touch HUD appeared in the saved scene.
+- Entered Play Mode and visually verified that the survivor spawned and the HUD rendered. NavMesh speckles shown in Editor Game view are gizmo overlays.
+- No current Phase 3 C# compile error was found in the latest Editor log. It does contain Unity/package import messages (`BeginImportAsyncTask called while OndemandScheduler was stopped` and an optional Cinemachine sample assembly reference with no target assembly definition).
+- A deterministic Play Mode smoke-check menu was authored for walking, sprint distance, jump/landing, camera follow, UI reference wiring and collision against a building. It was not run to completion because the Unity Editor UI lost reliable focus during this session. Actual keyboard and touch interaction, camera rotation response and collision behavior remain to be confirmed in a fresh interactive run.
+- The player UI screenshot was visible in the session. Controls appear as square fallback Images because no UI sprite asset was added; this does not affect pointer hit handling.
+- Physical Android multi-touch and performance were not tested.
 
 ## Git checkpoints
 
 - Local Git repository on `main` with a Unity-appropriate `.gitignore`.
 - Phase 1 checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`); later Phase 1 and AI Navigation compatibility checkpoints are in local history.
-- Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`), including the scene, generator, materials, prefabs, build scene entry and updated records.
+- Phase 2 checkpoint: `71a8bab` (`Complete Phase 2 abandoned town environment`). Phase 3 checkpoint is being created for the player, camera, HUD and documentation.
 
 ## Phase boundary
 
-Phase 2 is complete and ready for review. Phase 3 has not started. The next phase is player movement, camera and mobile controls after approval.
+Phase 3 implementation is ready for review, with the interaction checks listed above still pending. No zombie, combat, health, inventory or mission mechanics were added. Stop here and wait for approval before Phase 4.
