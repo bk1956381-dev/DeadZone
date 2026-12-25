@@ -36,7 +36,7 @@ Installed under `C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\Playba
 - Local Git repository initialized on `main` with a Unity-appropriate `.gitignore`.
 - Initial checkpoint: `928dd0e` (`Phase 1 project setup checkpoint`).
 - AI Navigation compatibility update: `7ea6371` (`Pin AI Navigation compatible with Unity 6000.7`).
-- Final Phase 1 verification and project configuration are being committed after this progress update.
+- The verified Android configuration and automation are included in the Phase 1 completion checkpoint.
 
 ## Phase boundary
 
