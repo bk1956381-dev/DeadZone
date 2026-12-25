@@ -1,4 +1,4 @@
-﻿# DeadZone: The Last Escape - Project Plan
+# DeadZone: The Last Escape - Project Plan
 
 ## Goal
 
@@ -10,7 +10,7 @@ Build one complete, offline, single-player third-person zombie survival level fo
 - Keep gameplay systems modular, Inspector-configurable and easy to explain.
 - Prefer lecture techniques summarized in `COURSE_CONCEPTS.md`.
 - Use lightweight geometry, limited zombies, simple colliders and modest lighting.
-- Preserve existing project content. Do not begin Phase 2 before Phase 1 is complete and reviewed.
+- Preserve existing project content. Phase 2 is complete; do not start Phase 3 until it is reviewed.
 
 ## Ten-phase roadmap
 
@@ -25,21 +25,17 @@ Build one complete, offline, single-player third-person zombie survival level fo
 9. **Advanced features** - add shooting, reloading, melee, crouching, enemy health, inventory and zombie patrol after Version 1 is complete.
 10. **Final testing, Android APK, documentation and viva preparation** - complete final verification, produce the release APK and prepare the academic handoff.
 
-## Phase 1 exit criteria
+## Phase 1 result
 
-- Rendering, scene, package and input configuration are documented.
-- Required packages resolve without errors.
-- Android Build Support, SDK, NDK and OpenJDK paths are verified.
-- Android is the active build target.
-- Project compiles and Editor automation completes successfully.
-- Project folders, docs and an initial Git checkpoint exist.
-- Stop for review before Phase 2.
+Complete. Android is active in the Editor, Phase 1 automation passed, and Android modules, packages and mobile input/orientation settings were verified. Startup warnings about the Android native extension and optional render-service package are recorded in `DEVELOPMENT_PROGRESS.md`.
 
-**Phase 1 result:** Complete. Android is active in the Editor, the Phase 1 automation success marker is recorded in `Logs/Editor.log`, and the platform/package/settings checks passed. Startup warnings still mention the missing Android native extension and optional Android render-service package; see `DEVELOPMENT_PROGRESS.md`. No APK or device performance claim is made here.
+## Phase 2 result
+
+Complete. `Assets/Deadzone/Scenes/DeadzoneTown.unity` contains the generated 120 m by 120 m town and is enabled in the global build scene list alongside the preserved SampleScene. The scene has 12 buildings from four reusable prefabs, road and sidewalk routes, props, bounds, an evacuation gate, gameplay markers, lighting and a baked physics-collider NavMesh. Unity Editor automation generated the scene and reported 857 NavMesh triangles with all 16 supply, medical, zombie and gate/player marker locations reachable. No zombie AI, player controller or other Phase 3 systems were added.
 
 ## Current decisions
 
 - Use Cinemachine 6.7.0, bundled and resolved by Unity 6000.7.0f1, and AI Navigation 2.0.17 for Unity 6000.7 compatibility.
 - Enable both legacy and new Input System APIs: course examples use `Input.GetAxis`, while mobile UI can use the Input System.
 - Restrict orientation to landscape.
-- Keep the Android Mobile quality level lightweight; final device performance remains unverified.
+- Keep the Android Mobile quality level lightweight: hard shadows, 25-unit shadow distance, one cascade, 2x MSAA, VSync off and 0.8 URP render scale. Device performance is not yet measured.
