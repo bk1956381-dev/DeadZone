@@ -37,7 +37,7 @@ Build one complete, offline, single-player third-person zombie survival level fo
 
 ## Current decisions
 
-- Use Cinemachine 6.7.0, bundled and resolved by Unity 6000.7.0f1, and AI Navigation 2.0.9.
+- Use Cinemachine 6.7.0, bundled and resolved by Unity 6000.7.0f1, and AI Navigation 2.0.17 for Unity 6000.7 compatibility.
 - Enable both legacy and new Input System APIs: course examples use `Input.GetAxis`, while mobile UI can use the Input System.
 - Restrict orientation to landscape.
 - Keep the Android Mobile quality level lightweight; final device performance remains unverified.

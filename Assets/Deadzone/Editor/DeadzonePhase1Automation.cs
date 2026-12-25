@@ -36,7 +36,7 @@ public static class DeadzonePhase1Automation
 
         var packages = PackageInfo.GetAllRegisteredPackages();
         VerifyPackage(packages, "com.unity.cinemachine", "6.7.0");
-        VerifyPackage(packages, "com.unity.ai.navigation", "2.0.9");
+        VerifyPackage(packages, "com.unity.ai.navigation", "2.0.17");
         VerifyPackage(packages, "com.unity.render-pipelines.universal", "17.7.0");
         VerifyPackage(packages, "com.unity.inputsystem", "6.7.0");
 
